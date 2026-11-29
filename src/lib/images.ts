@@ -102,14 +102,14 @@ export const IMAGE_CREDITS: ImageCredit[] = [
   },
   {
     "file": "/images/banner-truck.jpg",
-    "alt": "Sacks being unloaded from a truck at a trading warehouse, Khulna",
+    "alt": "Loaded truck parked at a rice-mill godown gate",
     "usedOn": "Gate & Weighbridge",
-    "title": "Unloading goods from truck outside MS Arafat Trading warehouse Khulna.jpg",
-    "artist": "TanvirSdq",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Unloading_goods_from_truck_outside_MS_Arafat_Trading_warehouse_Khulna.jpg",
-    "changes": "Cropped and resized"
+    "title": "NPG Rice Mill - Berachampa-Baduria Road - North 24 Parganas 2017-05-08 7191.JPG",
+    "artist": "Biswarup Ganguly",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:NPG_Rice_Mill_-_Berachampa-Baduria_Road_-_North_24_Parganas_2017-05-08_7191.JPG",
+    "changes": "Mirrored, cropped and resized"
   },
   {
     "file": "/images/banner-rice-samples.jpg",
