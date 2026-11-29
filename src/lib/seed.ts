@@ -1,4 +1,4 @@
-import { DEMO_TODAY, KG_PER_MAUND } from "./config";
+import { DEMO_TODAY, DETAIL_START, KG_PER_MAUND } from "./config";
 import {
   BYPRODUCT_RATES,
   PROC,
@@ -22,6 +22,21 @@ import type {
   DailyStat,
   Employee,
   Expense,
+  GateVisit,
+  Contra,
+  Journal,
+  Budget,
+  TaxRecord,
+  Role,
+  BpPrice,
+  BpTest,
+  FgLot,
+  LabelTemplate,
+  PackRun,
+  Repack,
+  WasteLog,
+  LabEquipment,
+  LabSample,
   Godown,
   GovContract,
   Licence,
@@ -44,9 +59,29 @@ import type {
   TruckTare,
   Variety,
 } from "./types";
+import { buildByproducts } from "./byproduct";
+import { buildCommerce, type CommerceState } from "./commerce";
+import { buildFg } from "./fg";
+import { buildFinanceSeed } from "./finance";
+import { buildGateVisits } from "./gate";
+import { buildParboil } from "./parboil";
+import { buildLab } from "./qc";
+import { buildWarehouse, type WarehouseState } from "./warehouse";
+import { buildProcurement, type ProcState } from "./procurement";
+import { buildSetup, type SetupState } from "./setup";
 import { addDays, rng } from "./util";
 
-export interface DbState {
+export interface DbState extends ProcState, WarehouseState, CommerceState {
+  gateVisits: GateVisit[];
+  samples: LabSample[];
+  labEquipment: LabEquipment[];
+  fgLots: FgLot[];
+  packRuns: PackRun[];
+  labels: LabelTemplate[];
+  repacks: Repack[];
+  bpTests: BpTest[];
+  bpPrices: BpPrice[];
+  wasteLogs: WasteLog[];
   varieties: Variety[];
   suppliers: Supplier[];
   customers: Customer[];
@@ -83,11 +118,18 @@ export interface DbState {
   capital: number;
   fixedAssets: number;
   counters: Record<string, number>;
+  setup: SetupState;
+  contras: Contra[];
+  journals: Journal[]; // vouchers posted by users (system journals are derived)
+  budgets: Budget[];
+  taxRecords: TaxRecord[];
+  bankRecon: { matched: string[]; reconciledThrough?: string; fetchedAt?: string };
+  closings: { period: string; by: Role; at: string; profit: number }[];
+  bankExtra: Record<string, number>; // balances of accounts beyond cash/bank/bKash/Nagad (Sonali SND, petty cash)
 }
 
 export const HISTORY_START = "2026-06-01";
-export const DETAIL_DAYS = 60;
-export const DETAIL_START = addDays(DEMO_TODAY, -(DETAIL_DAYS - 1));
+export { DETAIL_DAYS, DETAIL_START } from "./config";
 
 const VARIETIES: Variety[] = [
   { id: "miniket", name: "Miniket", nameBn: "মিনিকেট", paddyRate: 1500, riceRate: 58, yieldRice: 0.64 },
@@ -254,6 +296,10 @@ export function buildSeed(): DbState {
   const qc: QcTest[] = [];
   const sms: SmsLog[] = [];
 
+  // cash ↔ bank and wallet ↔ bank sweeps, so the ledger can post them as contra vouchers
+  const contras: Contra[] = [];
+  let curDay = DETAIL_START;
+  const sweep = (from: Contra["from"], to: Contra["to"], amount: number, note: string) => contras.push({ date: curDay, from, to, amount, note });
   const payOut = (amt: number, method: PayMethod) => {
     if (method === "cash") balances.cash -= amt;
     else if (method === "bkash") balances.bkash -= amt;
@@ -268,14 +314,17 @@ export function buildSeed(): DbState {
     if (balances.cash < 300_000) {
       balances.cash += 1_000_000;
       balances.bank -= 1_000_000;
+      sweep("bank", "cash", 1_000_000, "Cash withdrawn from bank");
     }
     if (balances.bkash < 100_000) {
       balances.bkash += 400_000;
       balances.bank -= 400_000;
+      sweep("bank", "bkash", 400_000, "bKash wallet top-up");
     }
     if (balances.nagad < 100_000) {
       balances.nagad += 300_000;
       balances.bank -= 300_000;
+      sweep("bank", "nagad", 300_000, "Nagad wallet top-up");
     }
   };
   const payIn = (amt: number, method: PayMethod) => {
@@ -291,10 +340,12 @@ export function buildSeed(): DbState {
     if (balances.cash > 3_500_000) {
       balances.cash -= 2_000_000;
       balances.bank += 2_000_000;
+      sweep("cash", "bank", 2_000_000, "Cash deposited to bank");
     }
     if (balances.bkash > 1_200_000) {
       balances.bkash -= 800_000;
       balances.bank += 800_000;
+      sweep("bkash", "bank", 800_000, "bKash wallet sweep to bank");
     }
   };
 
@@ -360,6 +411,7 @@ export function buildSeed(): DbState {
   const supervisors = ["Md. Rafiq (A)", "Shahin Alam (B)"];
 
   for (let d = D0; d <= DEMO_TODAY; d = addDays(d, 1)) {
+    curDay = d;
     const f = priceFactor(d);
     const isFri = new Date(d + "T00:00:00Z").getUTCDay() === 5;
     const isToday = d === DEMO_TODAY;
@@ -775,6 +827,8 @@ export function buildSeed(): DbState {
     { item: "bag:used50", label: "Jute bag 50 kg (used / returned)", inStock: 7_300, withDealers: 0, rate: 30, min: 0 },
     { item: "bag:pp10", label: "Branded bag 10 kg", inStock: 4_100, withDealers: 0, rate: 22, min: 5_000 },
     { item: "bag:pp5", label: "Branded bag 5 kg", inStock: 6_600, withDealers: 0, rate: 15, min: 5_000 },
+    { item: "bag:lam2", label: "Laminated pouch 2 kg (Premium)", inStock: 3_800, withDealers: 0, rate: 18, min: 2_000 },
+    { item: "bag:lam1", label: "Laminated pouch 1 kg (Premium)", inStock: 1_400, withDealers: 0, rate: 11, min: 2_000 },
   ];
 
   const stockCounts: StockCount[] = [
@@ -823,8 +877,32 @@ export function buildSeed(): DbState {
     }
   }
   loan.monthInterest = interestAccrued(loan, DEMO_TODAY.slice(0, 8) + "01", DEMO_TODAY);
+  const proc = buildProcurement({ suppliers, receipts, varieties: VARIETIES, brokers, truckTares, payments, lots, stock, moves });
+  buildParboil(batches);
+  const setup = buildSetup(VARIETIES.map((v) => v.id), machines.map((m) => m.id));
+  const lab = buildLab({ qc, receipts, batches, varieties: VARIETIES, grades: setup.grades });
+  const commerce = buildCommerce({ customers, orders, varieties: VARIETIES, payments, stock, moves });
+  const bp = buildByproducts({ batches, receipts, stock, moves, varieties: VARIETIES });
+  const fg = buildFg({ batches, stock, moves, qc, products: setup.riceProducts, varieties: VARIETIES });
+  const fp = priceFactor(DEMO_TODAY);
+  const wh = buildWarehouse({ godowns: GODOWNS, lots, receipts, batches, orders, stock, stockCounts, varietyIds: VARIETIES.map((v) => v.id), rate: (item) => itemRate(item, VARIETIES, fp) });
+  const gateVisits = buildGateVisits({ receipts, orders, customers, suppliers, truckTares, trucks, trips });
 
-  return {
+  const state: DbState = {
+    contras,
+    journals: [],
+    budgets: [],
+    taxRecords: [],
+    bankRecon: { matched: [] },
+    closings: [],
+    bankExtra: { AC3: 2_450_000, AC7: 25_000 },
+    ...proc,
+    ...lab,
+    ...commerce,
+    ...bp,
+    ...fg,
+    ...wh,
+    gateVisits,
     varieties: VARIETIES,
     suppliers,
     customers,
@@ -861,5 +939,8 @@ export function buildSeed(): DbState {
     capital: 250_000_000,
     fixedAssets: 420_000_000,
     counters,
+    setup,
   };
+  Object.assign(state, buildFinanceSeed(state));
+  return state;
 }

@@ -21,3 +21,10 @@ export const KG_PER_MAUND = 40;
 
 // Demo "today". Seed data runs up to this date.
 export const DEMO_TODAY = "2026-11-29";
+/** First day of transaction-level data; the general ledger goes live here with opening balances. */
+export const DETAIL_DAYS = 60;
+export const DETAIL_START = (() => {
+  const d = new Date(DEMO_TODAY + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() - (DETAIL_DAYS - 1));
+  return d.toISOString().slice(0, 10);
+})();

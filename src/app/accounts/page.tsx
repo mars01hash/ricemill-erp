@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartTooltip, Legend as ChartLegend, SERIES, SegmentedBar, axisProps, barProps, gridProps } from "@/components/charts";
@@ -13,7 +14,7 @@ import { useT } from "@/lib/i18n";
 import type { Expense } from "@/lib/types";
 import { addDays, cn, fmtDate, fmtDay, monthLabel, tk, tkShort } from "@/lib/util";
 
-type TabId = "overview" | "pl" | "bs" | "daybook" | "expenses";
+type TabId = "overview" | "pl" | "daybook" | "expenses";
 
 function monthStart(iso: string) {
   return iso.slice(0, 7) + "-01";
@@ -33,8 +34,7 @@ export default function AccountsPage() {
         onChange={setTab}
         tabs={[
           { id: "overview", label: t("Overview") },
-          { id: "pl", label: t("Profit & Loss") },
-          { id: "bs", label: t("Balance Sheet") },
+          { id: "pl", label: t("Management P&L") },
           { id: "daybook", label: t("Day Book") },
           { id: "expenses", label: t("Expenses") },
         ]}
@@ -42,11 +42,14 @@ export default function AccountsPage() {
       <div key={tab} className="animate-in">
         {tab === "overview" && <Overview db={db} />}
         {tab === "pl" && <ProfitLoss db={db} />}
-        {tab === "bs" && <BalanceSheet db={db} />}
         {tab === "daybook" && <DayBook db={db} />}
         {tab === "expenses" && <Expenses db={db} />}
       </div>
       <div className="mt-6 flex items-center gap-2.5 rounded-xl border border-line bg-card-2/70 px-4 py-2.5 text-[12px] text-muted">
+        <span>Management view for the whole financial year (estimates before go-live). The double-entry books, trial balance, balance sheet and cash flow are in</span>
+        <Link href="/ledger/" className="font-semibold text-brand hover:underline">General Ledger →</Link>
+      </div>
+      <div className="mt-2 flex items-center gap-2.5 rounded-xl border border-line bg-card-2/70 px-4 py-2.5 text-[12px] text-muted">
         <span className="rounded-md bg-brand-soft px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-brand">VAT</span>
         Rice is a VAT-exempt basic food; Mushak 6.3 invoices are issued at 0%.
       </div>
@@ -59,9 +62,6 @@ type DbProp = { db: ReturnType<typeof useDb.getState> };
 /* ------------------------------------------------------------------ */
 /* Shared bits                                                         */
 /* ------------------------------------------------------------------ */
-function SectionHead({ children }: { children: ReactNode }) {
-  return <div className="mb-1 mt-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand first:mt-0">{children}</div>;
-}
 
 function Meter({ value, tone = "brand" }: { value: number; tone?: "brand" | "warn" | "danger" | "ok" }) {
   const fill = { brand: "from-indigo to-brand", warn: "from-[#f5a742] to-warn", danger: "from-[#ef6b6b] to-danger", ok: "from-[#3fbf7f] to-ok" }[tone];
@@ -425,102 +425,7 @@ function ProfitLoss({ db }: DbProp) {
 /* ------------------------------------------------------------------ */
 /* Balance Sheet                                                       */
 /* ------------------------------------------------------------------ */
-function Line({ label, value, sub, strong }: { label: string; value: number; sub?: string; strong?: boolean }) {
-  return (
-    <div className={cn("flex items-baseline justify-between gap-3 border-b border-line/60 py-2.5 transition-colors hover:bg-card-2/60", strong && "font-semibold")}>
-      <div className={cn("text-[13px]", strong ? "text-ink" : "text-ink-2")}>
-        {label}
-        {sub && <div className="mt-0.5 text-[11.5px] font-normal text-muted">{sub}</div>}
-      </div>
-      <div className="num text-right text-[13px] text-ink">{tk(value)}</div>
-    </div>
-  );
-}
 
-function TotalBar({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="mt-4 flex items-center justify-between rounded-xl bg-gradient-to-r from-[#0f1d33] to-[#1d3470] px-4 py-3 text-white shadow-[0_8px_20px_-12px_rgba(15,29,51,0.6)]">
-      <span className="text-[13px] font-semibold">{label}</span>
-      <span className="num text-[16px] font-bold">{tk(value)}</span>
-    </div>
-  );
-}
-
-function BalanceSheet({ db }: DbProp) {
-  const t = useT();
-  const pos = useMemo(() => position(db), [db]);
-  const { s, b, liquid, receivables, dadon, payables, totalAssets } = pos;
-  const current = pos.currentAssets;
-  const totalLiab = pos.currentLiabs;
-  const totalEq = pos.equity;
-  const cr = current / Math.max(1, totalLiab);
-  const de = db.loan.outstanding / Math.max(1, totalEq);
-
-  return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label={t("Total assets")} value={tkShort(totalAssets)} sub={`${pctOf(current, totalAssets).toFixed(0)}% current`} />
-        <Stat label={t("Total equity")} value={tkShort(totalEq)} sub={`${pctOf(totalEq, totalAssets).toFixed(0)}% of assets funded by owners`} />
-        <Stat label={t("Current ratio")} value={cr.toFixed(2)} />
-        <Stat label={t("Debt / equity")} value={de.toFixed(2)} />
-      </div>
-      <div className="flex items-center gap-2 text-[12.5px] text-muted">
-        <Badge tone="ok">Balanced</Badge>
-        {t("Statement of financial position as on")} {fmtDate(DEMO_TODAY)}
-      </div>
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card title={t("Assets")}>
-          <div className="mb-5">
-            <SegmentedBar
-              format={tkShort}
-              parts={[
-                { label: "Property, plant & equipment", value: db.fixedAssets, color: SERIES[0] },
-                { label: "Inventory", value: pos.inventory, color: SERIES[1] },
-                { label: "Receivables & dadon", value: receivables + dadon, color: SERIES[2] },
-                { label: "Cash, bank & wallets", value: liquid, color: SERIES[3] },
-              ]}
-            />
-          </div>
-          <SectionHead>{t("Non-current assets")}</SectionHead>
-          <Line label="Property, plant & equipment (net)" sub="Land, building, Satake/Buhler milling line, dryers, boiler · net of depreciation" value={db.fixedAssets} />
-          <SectionHead>{t("Current assets")}</SectionHead>
-          <Line label="Inventory: paddy" sub={`${(s.paddyKg / 1000).toFixed(0)} t at cost`} value={s.paddyVal} />
-          <Line label="Inventory: finished rice" sub={`${(s.riceKg / 1000).toFixed(0)} t at cost (lower of cost and NRV)`} value={pos.riceCost} />
-          <Line label="Inventory: by-products" sub={`${(s.byKg / 1000).toFixed(0)} t at net realisable value`} value={s.byVal} />
-          <Line label="Trade receivables" sub={`${db.customers.filter((c) => c.receivable > 0).length} customers`} value={receivables} />
-          <Line label="Advances to suppliers (dadon)" value={dadon} />
-          <Line label="Cash, bank & mobile wallets" sub={`Cash ${tkShort(b.cash)} · Bank ${tkShort(b.bank)} · bKash ${tkShort(b.bkash)} · Nagad ${tkShort(b.nagad)}`} value={liquid} />
-          <TotalBar label={t("Total assets")} value={totalAssets} />
-        </Card>
-        <Card title={t("Liabilities & equity")}>
-          <div className="mb-5">
-            <SegmentedBar
-              format={tkShort}
-              parts={[
-                { label: "Share capital", value: db.capital, color: SERIES[0] },
-                { label: "Retained earnings", value: Math.max(0, pos.reservesBF + pos.profitFY), color: SERIES[2] },
-                { label: "CC loan", value: db.loan.outstanding, color: SERIES[1] },
-                { label: "Payables & provisions", value: payables + pos.accruedInterest + pos.taxProvision, color: SERIES[4] },
-              ]}
-            />
-          </div>
-          <SectionHead>{t("Equity")}</SectionHead>
-          <Line label="Paid-up share capital" value={db.capital} />
-          <Line label="Retained earnings brought forward" sub={`As at 1 Jul 2026`} value={pos.reservesBF} />
-          <Line label={`Profit after tax, ${FY_LABEL} to date`} value={pos.profitFY} />
-          <Line strong label="Total equity" value={totalEq} />
-          <SectionHead>{t("Current liabilities")}</SectionHead>
-          <Line label="Cash credit (hypothecation)" sub={db.loan.bank} value={db.loan.outstanding} />
-          <Line label="Trade payables: paddy suppliers" sub={`${db.suppliers.filter((x) => x.payable > 0).length} suppliers`} value={payables} />
-          <Line label="Interest accrued on CC" sub={`${monthLabel(monthStart(DEMO_TODAY))}, debited by the bank on the 5th`} value={pos.accruedInterest} />
-          <Line label="Provision for income tax" sub={`${(TAX_RATE * 100).toFixed(1)}% on ${FY_LABEL} profit to date`} value={pos.taxProvision} />
-          <Line strong label="Total liabilities" value={totalLiab} />
-          <TotalBar label={t("Total liabilities & equity")} value={totalLiab + totalEq} />
-        </Card>
-      </div>
-    </div>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* Day Book                                                            */

@@ -29,6 +29,20 @@ import {
   Scale,
   Search,
   Settings,
+  Database,
+  Tractor,
+  ShieldCheck,
+  Flame,
+  ChartPie,
+  BrainCircuit,
+  Percent,
+  Target,
+  Wallet,
+  ArrowLeftRight,
+  BookOpenCheck,
+  Store,
+  Recycle,
+  PackageCheck,
   ShieldAlert,
   ShoppingCart,
   Sun,
@@ -57,7 +71,7 @@ const noopSubscribe = () => () => {};
 const ICONS: Record<string, React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>> = {
   LayoutDashboard, BadgeCheck, ShieldAlert, Scale, Wheat, Calculator, Factory, FlaskConical, Warehouse, Package,
   ShoppingCart, Users, Landmark, Handshake, Truck, BookOpen, HandCoins, Building2, ReceiptText, FileBarChart,
-  IdCard, Wrench, FileCheck2, Settings,
+  IdCard, Wrench, FileCheck2, Settings, Database, Tractor, ShieldCheck, Flame, PackageCheck, Recycle, Store, BookOpenCheck, ArrowLeftRight, Wallet, Target, Percent, ChartPie, BrainCircuit,
 };
 
 function isActive(href: string, path: string) {
@@ -98,9 +112,9 @@ function SidebarNav({ onNavigate, collapsed = false }: { onNavigate?: () => void
             {collapsed ? (
               gi > 0 && <div className="mx-auto mb-3 h-px w-8 bg-white/10" />
             ) : (
-              <div className="mb-2 flex items-center gap-2 px-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-side-muted/70">
+              <div className="mb-2 flex items-center gap-2 px-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#2dd4bf]">
                 {t(g.label)}
-                <span className="h-px flex-1 bg-white/[0.06]" />
+                <span className="h-px flex-1 bg-[#2dd4bf]/15" />
               </div>
             )}
             <ul className="space-y-1">
@@ -151,41 +165,6 @@ function SidebarWorkspace() {
         <div className="truncate text-[12.5px] font-semibold text-white">{BRAND.company.replace(" Ltd.", "")}</div>
         <div className="truncate text-[11px] text-side-muted">Chattogram · {BRAND.capacityTonsPerDay} t/day</div>
       </div>
-    </div>
-  );
-}
-
-function SidebarFooter({ collapsed = false }: { collapsed?: boolean }) {
-  const role = useUi((s) => s.role);
-  const user = useAuth((s) => s.currentUser());
-  const viewing = ROLES.find((r) => r.id === role)!;
-  const own = ROLES.find((r) => r.id === user?.role);
-  const avatar = (
-    <div className="relative shrink-0">
-      <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-[#6d8bff] to-[#4f5ef0] text-[12px] font-semibold text-white ring-2 ring-white/10">{initials(user?.name ?? viewing.person)}</div>
-      <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#4ade80] ring-2 ring-side" />
-    </div>
-  );
-  if (collapsed)
-    return (
-      <div className="flex justify-center border-t border-white/[0.06] p-3" title={`${user?.name ?? viewing.person} · ${own?.label ?? ""}`}>
-        {avatar}
-      </div>
-    );
-  return (
-    <div className="border-t border-white/[0.06] p-3">
-      <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.04] p-2.5">
-        {avatar}
-        <div className="min-w-0 leading-tight">
-          <div className="truncate text-[13px] font-medium text-white">{user?.name ?? viewing.person}</div>
-          <div className="truncate text-[11.5px] text-side-muted">{own?.label}</div>
-        </div>
-      </div>
-      {user && user.role !== role && (
-        <div className="mt-2 rounded-xl border border-[#6d8bff]/30 bg-[#6d8bff]/10 px-3 py-2 text-[11.5px] text-side-ink">
-          Viewing as <span className="font-semibold text-white">{viewing.label}</span>
-        </div>
-      )}
     </div>
   );
 }
@@ -584,9 +563,13 @@ function SmsPreview() {
 /* ------------------------------------------------------------------ */
 /* App shell                                                           */
 /* ------------------------------------------------------------------ */
+const subscribeHydration = (cb: () => void) => useDb.persist.onFinishHydration(cb);
+
 export function AppShell({ children }: { children: ReactNode }) {
-  // true only on the client: the store lives in localStorage, so render after hydration
+  // true only on the client: the stores live in browser storage, so render after hydration
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  // the database loads from IndexedDB asynchronously: wait for it so pages never flash the demo seed
+  const hydrated = useSyncExternalStore(subscribeHydration, () => useDb.persist.hasHydrated(), () => false);
   const theme = useUi((s) => s.theme);
   const lang = useUi((s) => s.lang);
   const open = useUi((s) => s.sidebarOpen);
@@ -637,7 +620,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   if (mounted && isPublic) return <>{children}</>;
-  if (!mounted || !authed)
+  if (!mounted || !authed || !hydrated)
     return (
       <div className="grid min-h-screen place-items-center bg-bg">
         <div className="flex flex-col items-center gap-3 text-muted">
@@ -661,7 +644,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       {!rail && <SidebarWorkspace />}
       <SidebarNav onNavigate={onNav} collapsed={rail} />
-      <SidebarFooter collapsed={rail} />
     </div>
   );
 

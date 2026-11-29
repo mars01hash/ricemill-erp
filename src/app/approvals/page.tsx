@@ -9,7 +9,7 @@ import { ROLES } from "@/lib/nav";
 import { useDb, useUi } from "@/lib/store";
 import { fmtDate, tk } from "@/lib/util";
 
-const KIND: Record<string, string> = { credit_limit: "Credit limit", discount: "Discount", purchase: "Purchase", payment: "Payment / dadon" };
+const KIND: Record<string, string> = { credit_limit: "Credit limit", discount: "Discount", purchase: "Purchase", payment: "Payment / dadon", weight_override: "Weight override", stock_adjustment: "Stock adjustment", qc_inspection: "QC inspection" };
 
 export default function ApprovalsPage() {
   const db = useDb();

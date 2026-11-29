@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Factory, Flame, Plus, Zap } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Select, Stat, Table, Toast, PageBanner } from "@/components/ui";
 import { batchEconomics } from "@/lib/calc";
@@ -8,7 +9,8 @@ import { DEMO_TODAY, KG_PER_MAUND } from "@/lib/config";
 import { PROC, STD_SHARES } from "@/lib/domain";
 import { useT } from "@/lib/i18n";
 import { IMG, photoCredit } from "@/lib/images";
-import { useDb } from "@/lib/store";
+import { processState } from "@/lib/parboil";
+import { useDb, useUi } from "@/lib/store";
 import { BATCH_STAGES, type Batch, type BatchStage, type Process } from "@/lib/types";
 import { addDays, cn, fmtDate, fmtDay, kg, maund, num, pct, tk, tons } from "@/lib/util";
 
@@ -75,6 +77,7 @@ export default function ProductionPage() {
             const stages: readonly BatchStage[] = b.process === "atap" ? BATCH_STAGES.filter((s) => s !== "soaking" && s !== "steaming") : BATCH_STAGES;
             const idx = b.status === "planned" ? -1 : stages.indexOf(b.stage);
             const last = idx === stages.length - 1;
+            const inPlant = b.process === "parboiled" && processState(b).stage !== "milling";
             return (
               <div key={b.id} className="rounded-lg border border-line p-4">
                 <div className="flex flex-wrap items-center gap-2">
@@ -84,6 +87,12 @@ export default function ProductionPage() {
                     {vname(b.varietyId)} · {b.process} · {kg(b.paddyKg)} ({maund(b.paddyKg)}) · Shift {b.shift} · {b.supervisor}
                   </span>
                   <div className="ml-auto flex gap-2">
+                    {inPlant ? (
+                      <Link href="/parboiling/" className="inline-flex h-8 items-center rounded-lg bg-brand-soft px-3 text-[12.5px] font-semibold text-brand hover:underline">
+                        {b.status === "planned" ? "Start soaking" : `${STAGE_LABEL[b.stage]} in parboiling plant`} →
+                      </Link>
+                    ) : (
+                      <>
                     {!last && (
                       <Button size="sm" variant="secondary" onClick={() => db.advanceBatch(b.id)}>
                         {b.status === "planned" ? "Start" : "Next stage"}
@@ -93,6 +102,8 @@ export default function ProductionPage() {
                       <Button size="sm" onClick={() => setCompleteFor(b.id)}>
                         Record output
                       </Button>
+                    )}
+                      </>
                     )}
                   </div>
                 </div>
@@ -132,6 +143,7 @@ export default function ProductionPage() {
             { key: "l", header: "Loss", align: "right", cell: (b) => pct((b.out!.loss / b.paddyKg) * 100) },
             { key: "pr", header: "Profit", align: "right", cell: (b) => { const e = batchEconomics(db, b.id)!; return <span className={e.profit >= 0 ? "text-ok" : "text-danger"}>{tk(e.profit)}</span>; } },
             { key: "f", header: "", cell: (b) => (b.flagged ? <Badge tone="danger">Low yield</Badge> : null) },
+            { key: "a", header: "Sign-off", cell: (b) => (b.approvedBy ? <Check size={15} className="text-ok" aria-label="Signed off" /> : <Badge tone="warn">Pending</Badge>) },
           ]}
         />
       </Card>
@@ -252,12 +264,20 @@ function CompleteModal({ id, onClose, onDone }: { id: string; onClose: () => voi
 
 function BatchDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const db = useDb();
+  const role = useUi((s) => s.role);
   const b = db.batches.find((x) => x.id === id) as Batch;
   const e = batchEconomics(db, id);
   const v = db.varieties.find((x) => x.id === b.varietyId)!;
   return (
     <Modal open onClose={onClose} title={`Batch ${id} · ${v.name} ${b.process}`} wide>
       {b.flagged && <div className="mb-3 rounded-lg bg-danger-soft p-2.5 text-sm text-danger">{b.flagged}. Check shift {b.shift} ({b.supervisor}) and the paddy lots below.</div>}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-sm">
+        <span>
+          {b.approvedBy ? <>Signed off by <b>{b.approvedBy.role}</b> on {b.approvedBy.at}</> : b.status === "completed" ? "Awaiting manager sign-off" : "Not completed yet"}
+          {b.parboil && <> · <Link href="/parboiling/" className="text-brand hover:underline">Parboiling record ({b.parboil.deviations.length} deviations)</Link></>}
+        </span>
+        {b.status === "completed" && !b.approvedBy && (role === "owner" || role === "manager") && <Button size="sm" onClick={() => db.approveBatch(b.id)}>Sign off batch</Button>}
+      </div>
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Output">
           {b.out && (

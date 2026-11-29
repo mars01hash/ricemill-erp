@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertOctagon, AlertTriangle, ArrowRight, Banknote, BadgeCheck, Boxes, Factory, Info, Scale, ShoppingCart, Wheat } from "lucide-react";
+import { AlertOctagon, AlertTriangle, ArrowRight, Banknote, BadgeCheck, Boxes, Factory, Info, Scale, ShieldCheck, ShoppingCart, Wheat } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -17,7 +17,7 @@ import { addDays, cn, daysBetween, fmtDate, fmtDay, maund, pct, tk, tkShort, ton
 
 export default function Dashboard() {
   const role = useUi((s) => s.role);
-  if (role === "gate" || role === "qc" || role === "sales" || role === "godown") return <RoleHome />;
+  if (role === "gate" || role === "qc" || role === "sales" || role === "godown" || role === "security") return <RoleHome />;
   return <OwnerDashboard />;
 }
 
@@ -72,7 +72,7 @@ function OwnerDashboard() {
 
     const alerts: { tone: AlertTone; title: string; detail: string; href: string }[] = [];
     for (const a of db.approvals.filter((x) => x.status === "pending")) alerts.push({ tone: "danger", title: "Approval waiting", detail: `${a.title} · ${tk(a.amount)}`, href: "/approvals/" });
-    for (const l of leaks.filter((x) => x.date >= addDays(DEMO_TODAY, -7))) alerts.push({ tone: "danger", title: l.title, detail: `Estimated loss ${tkShort(l.amount)}`, href: "/leakage/" });
+    for (const l of leaks.filter((x) => x.date >= addDays(DEMO_TODAY, -7))) alerts.push({ tone: "danger", title: l.title, detail: `Estimated loss ${tkShort(l.amount)}`, href: "/ai/#risk" });
     for (const c of db.cheques.filter((x) => x.status === "bounced" && x.dueDate >= addDays(DEMO_TODAY, -14))) alerts.push({ tone: "danger", title: "Cheque bounced", detail: `${c.partyName} · ${tk(c.amount)}`, href: "/cheques/" });
     for (const l of db.licences) {
       const dleft = daysBetween(DEMO_TODAY, l.expiry);
@@ -391,7 +391,19 @@ function RoleHome() {
         ["Rice in stock", tons(stockSummary(db).riceKg, 0)],
       ],
     },
-  }[role as "gate" | "qc" | "sales" | "godown"];
+    security: {
+      title: "Security desk",
+      links: [
+        { href: "/security/", label: "Gate log & alerts", desc: "Arrivals, queue, exit scan, CCTV", icon: ShieldCheck },
+        { href: "/gate/", label: "Vehicle register", desc: "Registered vehicles and history", icon: Scale },
+      ],
+      stats: [
+        ["Inside now", String(db.gateVisits.filter((v) => v.status === "inside").length)],
+        ["Waiting at gate", String(db.gateVisits.filter((v) => v.status === "waiting").length)],
+        ["Exited today", String(db.gateVisits.filter((v) => v.status === "exited" && v.outAt?.startsWith(DEMO_TODAY)).length)],
+      ],
+    },
+  }[role as "gate" | "qc" | "sales" | "godown" | "security"];
   return (
     <div className="space-y-6">
       <PageHeader title={config.title} subtitle={`${person.person} · ${person.label}`} />

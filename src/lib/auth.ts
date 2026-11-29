@@ -11,6 +11,7 @@
  */
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { safeLocalStorage } from "./idb-storage";
 import { DEMO_TODAY } from "./config";
 import { useDb, useUi } from "./store";
 import type { Role } from "./types";
@@ -48,6 +49,7 @@ const SEED_USERS: User[] = [
   { id: "U5", username: "abu.taher", name: "Abu Taher, ACCA", role: "accountant", passwordHash: "e369c395a8a720c470812d4b02d99dd1b6b6bd646a033d722fdcbe19d5eaa760" },
   { id: "U6", username: "rashed.chowdhury", name: "Rashed Chowdhury", role: "sales", passwordHash: "53815bb5640d06df95d9184aa5aa21834bf629e712bb59fe8e50b82b82c81211" },
   { id: "U7", username: "monir.hossain", name: "Monir Hossain", role: "godown", passwordHash: "a62a28f3efa8d0e070bebf91b2f2a0addb6395996ef2c2fa7ad2403e7ce5e22c" },
+  { id: "U8", username: "jalal.uddin", name: "Md. Jalal Uddin", role: "security", passwordHash: "f3aea10dfa8d387e71a1a26672f2a7b70e723ebe39b66ff850c953b70a9ec9c3" },
 ].map((u) => ({ ...u, role: u.role as Role, active: true, failed: 0, lockedUntil: null, lastLogin: null }));
 
 export async function hashPassword(username: string, password: string): Promise<string> {
@@ -193,8 +195,14 @@ export const useAuth = create<AuthState>()(
     {
       name: "tb-erp-auth",
       version: 1,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => safeLocalStorage),
       partialize: (s) => ({ users: s.users, session: s.session }),
+      // Accounts added to the seed after a browser saved its users still appear.
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<AuthState>;
+        const users = p.users ?? current.users;
+        return { ...current, ...p, users: [...users, ...SEED_USERS.filter((u) => !users.some((x) => x.id === u.id))] };
+      },
     },
   ),
 );

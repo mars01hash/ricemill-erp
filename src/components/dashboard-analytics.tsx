@@ -564,7 +564,7 @@ export function ImpactPanel({ db, stats, image, lang }: { db: DbState; stats: St
       </div>
 
       <div className="relative grid gap-3 px-5 pb-5 sm:grid-cols-2 sm:px-6 sm:pb-6 xl:grid-cols-4">
-        <GlassTile href="/leakage/" label={B("Leakage flagged", "অপচয় শনাক্ত")} value={tkShort(m.leakTotal)} sub={B(`${m.leaks.length} cases, each traced to a shift and batch`, `${m.leaks.length}টি ঘটনা, শিফট ও ব্যাচসহ শনাক্ত`)}>
+        <GlassTile href="/ai/#risk" label={B("Leakage flagged", "অপচয় শনাক্ত")} value={tkShort(m.leakTotal)} sub={B(`${m.leaks.length} cases, each traced to a shift and batch`, `${m.leaks.length}টি ঘটনা, শিফট ও ব্যাচসহ শনাক্ত`)}>
           <div className="flex h-2 w-full gap-[2px] overflow-hidden rounded-full bg-white/10">
             {m.byKind.map((v, i) => (v > 0 ? <div key={i} style={{ width: `${(v / Math.max(1, m.leakTotal)) * 100}%`, background: ON_DARK[i] }} /> : null))}
           </div>

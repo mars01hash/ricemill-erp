@@ -19,7 +19,7 @@ export function paddyAmount(acceptedKg: number, ratePerMaund: number) {
 }
 
 // By-product prices (BDT/kg)
-export const BYPRODUCT_RATES = { broken: 38, bran: 28, husk: 6 } as const;
+export const BYPRODUCT_RATES = { broken: 38, bran: 28, husk: 6, damaged: 14, dust: 16, ash: 1.5 } as const;
 
 // Standard output shares of paddy weight (apart from head rice which is per variety)
 export const STD_SHARES = { broken: 0.05, bran: 0.08, husk: 0.21 };
@@ -47,12 +47,17 @@ export const BAG_LABELS: Record<string, string> = {
   "bag:jute25": "Jute bag 25 kg",
   "bag:pp10": "Branded bag 10 kg",
   "bag:pp5": "Branded bag 5 kg",
+  "bag:lam2": "Laminated pouch 2 kg",
+  "bag:lam1": "Laminated pouch 1 kg",
 };
 
 export function itemLabel(item: string, varieties: Variety[]): string {
   if (item === "broken") return "Broken rice (khud)";
   if (item === "bran") return "Rice bran (kura)";
   if (item === "husk") return "Husk (tush)";
+  if (item === "damaged") return "Damaged paddy (feed grade)";
+  if (item === "dust") return "Rice dust (polish fines)";
+  if (item === "ash") return "Boiler ash (husk ash)";
   if (BAG_LABELS[item]) return BAG_LABELS[item];
   const [kind, vid, proc] = item.split(":");
   const v = varieties.find((x) => x.id === vid);
@@ -67,6 +72,9 @@ export function itemRate(item: string, varieties: Variety[], factor = 1): number
   if (item === "broken") return BYPRODUCT_RATES.broken;
   if (item === "bran") return BYPRODUCT_RATES.bran;
   if (item === "husk") return BYPRODUCT_RATES.husk;
+  if (item === "damaged") return BYPRODUCT_RATES.damaged;
+  if (item === "dust") return BYPRODUCT_RATES.dust;
+  if (item === "ash") return BYPRODUCT_RATES.ash;
   const [kind, vid, proc] = item.split(":");
   const v = varieties.find((x) => x.id === vid);
   if (!v) return 0;

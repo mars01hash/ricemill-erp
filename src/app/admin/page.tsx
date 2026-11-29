@@ -1,30 +1,50 @@
 "use client";
 
 import { Check, Minus } from "lucide-react";
-import { Fragment, useCallback, useMemo, useState } from "react";
-import { dailyStats, stockByItem } from "@/lib/calc";
-import { BRAND, DEMO_TODAY, KG_PER_MAUND } from "@/lib/config";
+import Link from "next/link";
+import { Fragment, useCallback, useState, useSyncExternalStore } from "react";
+import { dailyStats } from "@/lib/calc";
+import { BRAND, DEMO_TODAY } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 import { NAV, ROLES } from "@/lib/nav";
 import { useAuth } from "@/lib/auth";
 import { useDb } from "@/lib/store";
-import type { AuditLog, Role, SmsLog, Variety } from "@/lib/types";
-import { cn, num, pct, tk, tkShort, tons } from "@/lib/util";
-import { Badge, Button, Card, Input, KV, PageHeader, Progress, Select, Table, Tabs, Toast, type Col } from "@/components/ui";
+import type { AuditLog, Role, SmsLog } from "@/lib/types";
+import { cn, pct, tk, tkShort, tons } from "@/lib/util";
+import { Badge, Button, Card, Input, KV, PageHeader, Select, Table, Tabs, Toast, type Col } from "@/components/ui";
 
-type Tab = "users" | "rules" | "audit" | "sms" | "master" | "settings";
+type Tab = "users" | "rules" | "audit" | "sms" | "settings";
+const TAB_IDS: Tab[] = ["users", "rules", "audit", "sms", "settings"];
+function subscribeHash(cb: () => void) {
+  window.addEventListener("hashchange", cb);
+  return () => window.removeEventListener("hashchange", cb);
+}
 const OWNER_PHONE = "01711-000000";
 const ROLE_LABEL = Object.fromEntries(ROLES.map((r) => [r.id, r.label])) as Record<Role, string>;
 
 export default function AdminPage() {
   const t = useT();
-  const [tab, setTab] = useState<Tab>("users");
+  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash.slice(1), () => "");
+  const [picked, setPicked] = useState<Tab | null>(null);
+  const tab: Tab = picked ?? (TAB_IDS.includes(hash as Tab) ? (hash as Tab) : "users");
+  const setTab = (id: Tab) => {
+    setPicked(id);
+    history.replaceState(null, "", `#${id}`);
+  };
   const [toast, setToast] = useState<string | null>(null);
   const clearToast = useCallback(() => setToast(null), []);
 
   return (
     <div>
-      <PageHeader title={t("Admin & Control")} subtitle={BRAND.company} />
+      <PageHeader
+        title={t("Admin & Control")}
+        subtitle={BRAND.company}
+        actions={
+          <Link href="/setup/" className="text-[13px] font-semibold text-brand hover:underline">
+            {t("Master Data & Setup")} →
+          </Link>
+        }
+      />
       <Tabs
         value={tab}
         onChange={setTab}
@@ -33,7 +53,6 @@ export default function AdminPage() {
           { id: "rules", label: t("Approval Rules") },
           { id: "audit", label: t("Audit Trail") },
           { id: "sms", label: t("SMS Log") },
-          { id: "master", label: t("Master Data") },
           { id: "settings", label: t("Company Settings") },
         ]}
       />
@@ -41,7 +60,6 @@ export default function AdminPage() {
       {tab === "rules" && <ApprovalRules onToast={setToast} />}
       {tab === "audit" && <AuditTrail />}
       {tab === "sms" && <SmsTab />}
-      {tab === "master" && <MasterData />}
       {tab === "settings" && <Settings onToast={setToast} />}
       <Toast msg={toast} onDone={clearToast} />
     </div>
@@ -255,79 +273,6 @@ function SmsTab() {
     <Card pad={false} title={`${t("SMS Log")} (${sms.length})`} actions={<Badge tone="ok">Gateway: connected</Badge>}>
       <Table cols={cols} rows={sms} rowKey={(m) => m.id} empty="No messages yet" />
     </Card>
-  );
-}
-
-function MasterData() {
-  const t = useT();
-  const varieties = useDb((s) => s.varieties);
-  const godowns = useDb((s) => s.godowns);
-  const stock = useDb((s) => s.stock);
-
-  const usage = useMemo(() => {
-    const out: Record<string, { kg: number; items: number }> = {};
-    for (const g of godowns) {
-      const own: Record<string, number> = {};
-      for (const [k, v] of Object.entries(stock)) if (k.startsWith(`${g.id}|`)) own[k] = v;
-      const byItem = stockByItem(own);
-      const pos = Object.entries(byItem).filter(([, v]) => v > 0);
-      out[g.id] = { kg: pos.reduce((a, [, v]) => a + v, 0), items: pos.length };
-    }
-    return out;
-  }, [godowns, stock]);
-
-  const vCols: Col<Variety>[] = [
-    {
-      key: "name",
-      header: t("Variety"),
-      cell: (v) => (
-        <div className="flex items-center gap-2">
-          <span className="font-medium">{v.name}</span>
-          <span className="text-xs text-muted">{v.nameBn}</span>
-          {v.aromatic && <Badge tone="gold">Aromatic</Badge>}
-        </div>
-      ),
-    },
-    { key: "pr", header: t("Paddy rate / md"), align: "right", cell: (v) => tk(v.paddyRate) },
-    { key: "pk", header: t("Paddy / kg"), align: "right", cell: (v) => `৳${num(v.paddyRate / KG_PER_MAUND, 2)}` },
-    { key: "rr", header: t("Rice rate / kg"), align: "right", cell: (v) => `৳${num(v.riceRate, 2)}` },
-    { key: "y", header: t("Std. yield"), align: "right", cell: (v) => pct(v.yieldRice * 100) },
-  ];
-
-  return (
-    <div className="grid gap-4 xl:grid-cols-5">
-      <Card pad={false} title={`${t("Varieties")} (${varieties.length})`} className="xl:col-span-3">
-        <Table cols={vCols} rows={varieties} rowKey={(v) => v.id} />
-      </Card>
-      <Card title={`${t("Godowns")} (${godowns.length})`} className="xl:col-span-2">
-        <ul className="space-y-4">
-          {godowns.map((g) => {
-            const u = usage[g.id];
-            const p = g.capacityKg ? (u.kg / g.capacityKg) * 100 : 0;
-            return (
-              <li key={g.id}>
-                <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
-                  <span className="min-w-0 truncate">
-                    <span className="font-medium text-ink">{g.name}</span> <span className="text-xs capitalize text-muted">· {g.id} · {g.kind}</span>
-                  </span>
-                  <span className="num shrink-0 text-xs text-muted">{g.capacityKg ? `${tons(u.kg)} / ${tons(g.capacityKg, 0)}` : "Counted in pcs"}</span>
-                </div>
-                {g.capacityKg ? (
-                  <>
-                    <Progress value={p} tone={p > 90 ? "danger" : p > 75 ? "gold" : "brand"} />
-                    <div className="mt-0.5 text-xs text-muted">
-                      {pct(p)} {t("utilised")} · {u.items} {t("items")}
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-xs text-muted">{t("Bags tracked in Bags & Packaging")}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </Card>
-    </div>
   );
 }
 
