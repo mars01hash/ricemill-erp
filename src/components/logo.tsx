@@ -53,3 +53,22 @@ export function Logo({ onDark = false, sub }: { onDark?: boolean; sub?: string }
     </div>
   );
 }
+
+/** TechBeez company lockup: mark + "TechBeez" wordmark + tagline (as in the TechBeez logo). */
+export function TechBeezLogo({ onDark = false, size = "md" }: { onDark?: boolean; size?: "md" | "lg" }) {
+  const lg = size === "lg";
+  return (
+    <div className="flex items-center gap-3">
+      <LogoMark size={lg ? 56 : 40} onDark={onDark} />
+      <div className="leading-none">
+        <div className={`${lg ? "text-[34px]" : "text-[24px]"} font-extrabold tracking-[-0.02em]`}>
+          <span className={onDark ? "text-white" : "text-[#0f1d33]"}>Tech</span>
+          <span className={onDark ? "text-[#5b8cff]" : "text-[#2563eb]"}>Beez</span>
+        </div>
+        <div className={`mt-1.5 ${lg ? "text-[10.5px]" : "text-[8.5px]"} font-medium uppercase tracking-[0.28em] ${onDark ? "text-[#a3b1cc]" : "text-[#3a4a63]"}`}>
+          AI Product &amp; Software Solutions
+        </div>
+      </div>
+    </div>
+  );
+}

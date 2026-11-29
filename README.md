@@ -28,6 +28,8 @@ Edit `src/lib/config.ts`. It holds the product name, client mill name, address, 
 
 Click **Reset demo data** in the top bar. It restores the starting data so the story below works the same way every time.
 
+The app opens on a TechBeez-branded **demo login page**. Pick a role, type any password and sign in (no real authentication; nothing leaves the browser). Use **Sign out** in the avatar menu to return to it, which makes a good opening for the demo.
+
 ## Demo script (about 15 minutes)
 
 | # | Screen | What to show | Owner's takeaway |

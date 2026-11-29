@@ -241,7 +241,7 @@ function useOutside<T extends HTMLElement>(open: boolean, close: () => void) {
 }
 
 function RoleMenu() {
-  const { role, setRole } = useUi();
+  const { role, setRole, signOut } = useUi();
   const [open, setOpen] = useState(false);
   const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
   const person = ROLES.find((r) => r.id === role)!;
@@ -281,6 +281,17 @@ function RoleMenu() {
               </li>
             ))}
           </ul>
+          <div className="border-t border-line p-1.5">
+            <button
+              onClick={() => {
+                setOpen(false);
+                signOut();
+              }}
+              className="flex w-full items-center rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-danger transition hover:bg-danger-soft"
+            >
+              Sign out
+            </button>
+          </div>
         </div>
       )}
     </div>
@@ -423,7 +434,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const lang = useUi((s) => s.lang);
   const open = useUi((s) => s.sidebarOpen);
   const setSidebar = useUi((s) => s.setSidebar);
+  const authed = useUi((s) => s.authed);
+  const path = usePathname();
+  const router = useRouter();
+  const onLogin = path.startsWith("/login");
   const [palette, setPalette] = useState(false);
+  useEffect(() => {
+    if (!mounted) return;
+    if (!authed && !onLogin) router.replace("/login");
+    if (authed && onLogin) router.replace("/");
+  }, [mounted, authed, onLogin, router]);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.lang = lang === "bn" ? "bn" : "en";
@@ -439,7 +459,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", h);
   }, []);
 
-  if (!mounted)
+  if (mounted && onLogin) return <>{children}</>;
+  if (!mounted || !authed)
     return (
       <div className="grid min-h-screen place-items-center bg-bg">
         <div className="flex flex-col items-center gap-3 text-muted">
