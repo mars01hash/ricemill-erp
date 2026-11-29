@@ -39,7 +39,7 @@ export function Card({ title, subtitle, actions, children, className, pad = true
         <header className="flex min-h-[52px] items-center justify-between gap-3 border-b border-line px-5 py-3">
           <div className="min-w-0">
             <h2 className="truncate text-[14px] font-semibold text-ink">{title}</h2>
-            {subtitle && <p className="mt-0.5 truncate text-xs text-muted">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-xs leading-snug text-muted">{subtitle}</p>}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </header>

@@ -57,6 +57,15 @@
   --grid: #edf0f5;
   --axis: #8792a6;
   --critical: #d03b3b;
+  /* diverging pair (gain / loss) and ordinal ageing ramp (validated) */
+  --pos: #2a78d6;
+  --neg: #e34948;
+  --total: #8792a6;
+  --age-1: #86b6ef;
+  --age-2: #5598e7;
+  --age-3: #2a78d6;
+  --age-4: #1c5cab;
+  --age-5: #0d366b;
 
   /* legacy aliases used by module pages */
   --chart-1: var(--series-1);
@@ -113,6 +122,14 @@
   --series-5: #d55181;
   --grid: #1c2840;
   --axis: #7c8aa3;
+  --pos: #3987e5;
+  --neg: #e66767;
+  --total: #6b7891;
+  --age-1: #1c5cab;
+  --age-2: #3987e5;
+  --age-3: #6da7ec;
+  --age-4: #9ec5f4;
+  --age-5: #cde2fb;
   --chart-5: #5c6a82;
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);

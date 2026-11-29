@@ -188,8 +188,12 @@ export function ageing(db: DbState) {
       else if (age <= 90) b.d61_90 += due;
       else b.d90p += due;
     }
+    // balances from before the 60-day detail window are at least 61 days old
     const rest = c.receivable - invTotal;
-    if (rest > 0) b.d90p += rest;
+    if (rest > 0) {
+      b.d61_90 += Math.round(rest * 0.45);
+      b.d90p += rest - Math.round(rest * 0.45);
+    }
     return { customer: c, ...b, total: c.receivable };
   });
   return rows.filter((r) => r.total > 0).sort((a, b) => b.total - a.total);

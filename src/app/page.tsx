@@ -3,16 +3,17 @@
 import { AlertOctagon, AlertTriangle, ArrowRight, Banknote, BadgeCheck, Boxes, Factory, Info, Scale, ShoppingCart, Wheat } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ChartTooltip, Legend, SERIES, SegmentedBar, axisProps, barProps, gridProps, lineProps } from "@/components/charts";
-import { Badge, Card, Delta, PageHeader, Stat, Table } from "@/components/ui";
+import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ChartTooltip, Legend, SERIES, SegmentedBar, axisProps, gridProps, lineProps } from "@/components/charts";
+import { AgeingCard, CapacityChart, CashBridge, HealthStrip, MarginTrend, PriceIndex, SalesMix, SalesTrend, TopCustomers } from "@/components/dashboard-analytics";
+import { Badge, Card, Delta, PageHeader, SectionLabel, Stat, Table } from "@/components/ui";
 import { batchEconomics, dailyStats, drawingPower, leakageItems, monthly, stockSummary } from "@/lib/calc";
 import { DEMO_TODAY } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 import { IMG } from "@/lib/images";
 import { ROLES } from "@/lib/nav";
 import { useDb, useUi } from "@/lib/store";
-import { addDays, cn, daysBetween, fmtDate, fmtDay, maund, monthLabel, pct, tk, tkShort, tons } from "@/lib/util";
+import { addDays, cn, daysBetween, fmtDate, fmtDay, maund, pct, tk, tkShort, tons } from "@/lib/util";
 
 export default function Dashboard() {
   const role = useUi((s) => s.role);
@@ -142,7 +143,8 @@ function OwnerDashboard() {
       </section>
 
       {/* KPI row */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <SectionLabel>{B("Today at the mill", "আজ মিলে")}</SectionLabel>
+      <div className="-mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           label={t("Paddy received") + B(" today", " আজ")}
           value={tons(d.today.paddyInKg)}
@@ -177,22 +179,16 @@ function OwnerDashboard() {
         />
       </div>
 
-      {/* Sales trend + financial position */}
-      <div className="grid gap-6 xl:grid-cols-3">
-        <Card title={B("Sales vs paddy purchase", "বিক্রয় বনাম ধান ক্রয়")} subtitle={B("Monthly, ৳ crore · last 6 months", "মাসিক, ৳ কোটি · শেষ ৬ মাস")} className="xl:col-span-2" actions={<Legend items={[{ label: B("Sales", "বিক্রয়"), color: SERIES[0] }, { label: B("Paddy purchase", "ধান ক্রয়"), color: SERIES[1] }]} />}>
-          <div className="h-[280px]">
-            <ResponsiveContainer>
-              <BarChart data={d.months.map((m) => ({ m: monthLabel(m.date), Sales: Number(((m.salesValue + m.byproductSales) / 1e7).toFixed(2)), Purchase: Number((m.paddyCost / 1e7).toFixed(2)) }))} barGap={2} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
-                <CartesianGrid {...gridProps} />
-                <XAxis dataKey="m" {...axisProps} dy={6} />
-                <YAxis {...axisProps} width={44} tickFormatter={(v) => `${v} Cr`} />
-                <Tooltip cursor={{ fill: "var(--card-3)", opacity: 0.6 }} content={<ChartTooltip format={(v) => `৳${v.toFixed(2)} Cr`} />} />
-                <Bar dataKey="Sales" name={B("Sales", "বিক্রয়")} fill={SERIES[0]} {...barProps} />
-                <Bar dataKey="Purchase" name={B("Paddy purchase", "ধান ক্রয়")} fill={SERIES[1]} {...barProps} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
+      {/* Business health */}
+      <SectionLabel>{B("Business health", "ব্যবসার অবস্থা")}</SectionLabel>
+      <div className="-mt-3">
+        <HealthStrip db={db} stats={d.stats} />
+      </div>
+
+      {/* Money */}
+      <SectionLabel>{B("Money", "টাকা")}</SectionLabel>
+      <div className="-mt-3 grid gap-6 xl:grid-cols-3">
+        <SalesTrend stats={d.stats} />
 
         <Card title={B("Financial position", "আর্থিক অবস্থা")} subtitle={B("Live, as of today", "আজকের হিসাবে")} pad={false}>
           <ul className="divide-y divide-line">
@@ -214,6 +210,18 @@ function OwnerDashboard() {
             />
           </div>
         </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <MarginTrend db={db} stats={d.stats} />
+        <CashBridge db={db} />
+      </div>
+
+      {/* Mill performance */}
+      <SectionLabel>{B("Mill performance", "মিলের কার্যক্ষমতা")}</SectionLabel>
+      <div className="-mt-3 grid gap-6 lg:grid-cols-2">
+        <CapacityChart stats={d.stats} />
+        <PriceIndex stats={d.stats} />
       </div>
 
       {/* Yield trend + alerts */}
@@ -270,6 +278,14 @@ function OwnerDashboard() {
             ))}
           </ul>
         </Card>
+      </div>
+
+      {/* Commercial */}
+      <SectionLabel>{B("Commercial", "বাণিজ্যিক")}</SectionLabel>
+      <div className="-mt-3 grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        <TopCustomers db={db} />
+        <SalesMix db={db} />
+        <AgeingCard db={db} />
       </div>
 
       {/* Batches + variety profit */}
