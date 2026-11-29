@@ -48,7 +48,6 @@ export default function ProductionPage() {
     <div>
       <PageHeader
         title={t("Production Batches")}
-        subtitle="Soaking → steaming → drying → husking → polishing → colour sorting → grading. Yield and cost captured per batch, traceable to paddy lots."
         actions={
           <Button onClick={() => setNewOpen(true)}>
             <Plus size={16} /> {t("New batch")}
@@ -60,10 +59,8 @@ export default function ProductionPage() {
         alt="Workers turning paddy at a parboiling rice mill with boiler chimney"
         credit={photoCredit(IMG.millYard)}
         eyebrow="Parboiling line · husk-fired boiler 4 TPH"
-        title="Soak, steam, dry, mill, sort: every batch traced from paddy lot to bag"
-      >
-        {d.done.length} batches and {tons(d.paddy, 0)} of paddy milled in the last 30 days, each with its own yield and profit.
-      </PageBanner>
+        title={`${d.done.length} batches · ${tons(d.paddy, 0)} paddy milled in 30 days`}
+      />
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Paddy milled (30d)" value={tons(d.paddy, 0)} sub={`${d.done.length} batches · ${maund(d.paddy)}`} icon={<Factory size={16} />} />
         <Stat label="Head rice yield (30d)" value={pct((d.rice / d.paddy) * 100)} sub={`${d.flagged} batches flagged low`} tone="gold" />

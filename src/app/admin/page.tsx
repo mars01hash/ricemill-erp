@@ -24,7 +24,7 @@ export default function AdminPage() {
 
   return (
     <div>
-      <PageHeader title={t("Admin & Control")} subtitle={`${BRAND.company} · ${t("users, approval rules, audit and master data")}`} />
+      <PageHeader title={t("Admin & Control")} subtitle={BRAND.company} />
       <Tabs
         value={tab}
         onChange={setTab}

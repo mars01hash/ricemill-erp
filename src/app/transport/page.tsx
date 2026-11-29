@@ -117,7 +117,6 @@ export default function TransportPage() {
     <div className="space-y-5">
       <PageHeader
         title={t("Transport")}
-        subtitle={t("Own and rental trucks, delivery trips and freight cost")}
         actions={
           <Button onClick={() => setAdding(true)}>
             <Plus size={16} /> {t("New trip")}

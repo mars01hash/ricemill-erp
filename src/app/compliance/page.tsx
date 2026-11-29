@@ -141,7 +141,7 @@ export default function CompliancePage() {
     <div>
       <PageHeader
         title={t("Compliance")}
-        subtitle={`${t("Licences, VAT (Mushak) and withholding tax")} · BIN ${BRAND.bin}`}
+        subtitle={`BIN ${BRAND.bin}`}
         actions={
           <Button variant="gold" onClick={remind}>
             {t("Send reminder SMS to owner")}

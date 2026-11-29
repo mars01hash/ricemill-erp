@@ -43,7 +43,6 @@ export default function GatePage() {
     <div>
       <PageHeader
         title={t("Gate & Weighbridge")}
-        subtitle="Gate entry → weighment → moisture test → price & godown → supplier payment. Every step is time-stamped and logged."
         actions={
           <Button onClick={() => setNewOpen(true)}>
             {t("New gate entry")}
@@ -52,13 +51,11 @@ export default function GatePage() {
       />
       <PageBanner
         src={IMG.truck}
-        alt="Sacks being unloaded from a truck at a trading warehouse"
+        alt="Loaded truck parked at a rice-mill godown gate"
         credit={photoCredit(IMG.truck)}
         eyebrow="Main gate · weighbridge"
         title={`${today.length} trucks weighed today · ${tons(today.reduce((a, r) => a + r.netKg, 0))} of paddy`}
-      >
-        Gross, tare and net weights are captured at the scale, and every tare is checked against the truck&apos;s registered weight to stop weight fraud.
-      </PageBanner>
+      />
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Trucks today" value={today.length} icon={<Truck size={16} />} />
         <Stat label="Net weight today" value={tons(today.reduce((a, r) => a + r.netKg, 0))} sub={maund(today.reduce((a, r) => a + r.netKg, 0))} icon={<Scale size={16} />} />
@@ -294,7 +291,6 @@ function QcModal({ id, onClose, onDone }: { id: string; onClose: () => void; onD
             ["Accepted weight", <span key="a" className="text-brand">{kg(r.netKg - ded.total)} · {maund(r.netKg - ded.total, 2)}</span>],
           ]}
         />
-        <p className="mt-2 text-xs text-muted">Formula: net × (moisture − 14) ÷ (100 − 14). Printed on the slip and sent to the supplier by SMS, so there is nothing to argue about.</p>
       </div>
     </Modal>
   );
@@ -371,7 +367,6 @@ function PayModal({ id, onClose, onDone }: { id: string; onClose: () => void; on
       <Field label="Payment method" className="mt-4">
         <Select value={method} onChange={(e) => setMethod(e.target.value as PayMethod)} options={[{ value: "bank", label: "Bank transfer (BEFTN/NPSB)" }, { value: "bkash", label: "bKash" }, { value: "nagad", label: "Nagad" }, { value: "cash", label: "Cash" }, { value: "cheque", label: "Cheque" }]} />
       </Field>
-      <p className="mt-2 text-xs text-muted">A payment voucher is posted automatically: Dr Supplier, Cr {method === "cash" ? "Cash" : method === "bkash" ? "bKash" : method === "nagad" ? "Nagad" : "Bank"}.</p>
     </Modal>
   );
 }

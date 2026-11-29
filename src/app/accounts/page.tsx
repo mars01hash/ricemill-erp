@@ -27,7 +27,7 @@ export default function AccountsPage() {
 
   return (
     <div>
-      <PageHeader title={t("Accounts & Finance")} subtitle={`${t("Books of account")} · ${fmtDate(DEMO_TODAY)}`} />
+      <PageHeader title={t("Accounts & Finance")} subtitle={fmtDate(DEMO_TODAY)} />
       <Tabs<TabId>
         value={tab}
         onChange={setTab}
@@ -196,7 +196,7 @@ function Overview({ db }: DbProp) {
     <div className="space-y-5">
       <FinanceHero db={db} />
       <div className="grid gap-5 lg:grid-cols-3">
-        <Card title={t("Working capital")} subtitle="What the mill holds versus what it owes">
+        <Card title={t("Working capital")}>
           <ul className="space-y-3.5">
             {wc.map((w) => (
               <li key={w.label}>
@@ -237,7 +237,7 @@ function Overview({ db }: DbProp) {
         </Card>
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title={t("Top receivables")} subtitle="Amount due against each customer's credit limit" pad={false}>
+        <Card title={t("Top receivables")} pad={false}>
           <Table
             rows={topRec}
             rowKey={(c) => c.id}
@@ -260,7 +260,7 @@ function Overview({ db }: DbProp) {
             ]}
           />
         </Card>
-        <Card title={t("Top payables")} subtitle="Paddy suppliers awaiting payment" pad={false}>
+        <Card title={t("Top payables")} pad={false}>
           <Table
             rows={topPay}
             rowKey={(s) => s.id}
@@ -317,7 +317,7 @@ function ProfitLoss({ db }: DbProp) {
         <Stat label={t("Net profit per maund")} value={tk(perMd(mtd))} sub={`${(mtd.milled / 1000).toFixed(0)} t paddy milled MTD`} delta={<Delta value={pctOf(perMd(mtd) - perMd(last), Math.abs(perMd(last)))} label={`vs ${monthLabel(lastFrom)}`} />} />
       </div>
       <div className="grid gap-5 lg:grid-cols-3">
-        <Card title={t("Profit & Loss Statement")} subtitle="Figures in ৳ · brackets are deductions" pad={false} className="lg:col-span-2">
+        <Card title={t("Profit & Loss Statement")} pad={false} className="lg:col-span-2">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[620px] text-[13px]">
               <thead>
@@ -361,7 +361,7 @@ function ProfitLoss({ db }: DbProp) {
           </div>
         </Card>
         <div className="space-y-5">
-          <Card title="Where the money went" subtitle={`${monthLabel(thisFrom)} to date, share of revenue plus stock build-up`}>
+          <Card title="Where the money went" subtitle={`${monthLabel(thisFrom)} to date`}>
             <SegmentedBar parts={spent} format={tkShort} />
             {mtd.net <= 0 && <p className="mt-3 text-[12px] text-danger">Costs exceeded revenue this month: net loss of {tkShort(-mtd.net)}.</p>}
           </Card>
@@ -389,9 +389,6 @@ function ProfitLoss({ db }: DbProp) {
               ))}
             </div>
           </Card>
-          <p className="px-1 text-[11.5px] leading-relaxed text-muted">
-            Paddy consumed is valued at actual lot cost for batches in the period (FIFO), and at the seasonal average rate for earlier months. Rice produced but not yet sold is carried to stock at net cost per kg (by-product credit method).
-          </p>
         </div>
       </div>
     </div>
@@ -443,8 +440,8 @@ function BalanceSheet({ db }: DbProp) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t("Total assets")} value={tkShort(totalAssets)} sub={`${pctOf(current, totalAssets).toFixed(0)}% current`} />
         <Stat label={t("Total equity")} value={tkShort(totalEq)} sub={`${pctOf(totalEq, totalAssets).toFixed(0)}% of assets funded by owners`} />
-        <Stat label={t("Current ratio")} value={cr.toFixed(2)} sub={cr >= 1.5 ? "Comfortable (bank expects 1.5+)" : cr >= 1 ? "Adequate (bank expects 1.5+)" : "Below 1: watch liquidity"} />
-        <Stat label={t("Debt / equity")} value={de.toFixed(2)} sub={de <= 1 ? "Low leverage" : "Leveraged"} />
+        <Stat label={t("Current ratio")} value={cr.toFixed(2)} />
+        <Stat label={t("Debt / equity")} value={de.toFixed(2)} />
       </div>
       <div className="flex items-center gap-2 text-[12.5px] text-muted">
         <Badge tone="ok">Balanced</Badge>
@@ -538,14 +535,14 @@ function DayBook({ db }: DbProp) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label={t("Vouchers")} value={rows.length.toLocaleString("en-IN")} sub="In the selected range" />
+        <Stat label={t("Vouchers")} value={rows.length.toLocaleString("en-IN")} />
         <Stat label={t("Receipts")} value={tkShort(inflow)} sub={`${rows.filter((r) => r.inflow).length} vouchers`} />
         <Stat label={t("Payments")} value={tkShort(outflow)} sub={`${rows.filter((r) => !r.inflow).length} vouchers`} />
         <Stat label={t("Net")} value={tkShort(inflow - outflow)} delta={<Delta value={pctOf(inflow - outflow, outflow)} label="of payments" />} />
       </div>
       <Card
         title="Daily cash flow"
-        subtitle="Last 14 days, ৳ lakh · receipts above the line, payments below"
+        subtitle="Last 14 days, ৳ lakh"
         actions={<ChartLegend items={[{ label: "Receipts", color: "var(--pos)" }, { label: "Payments", color: "var(--neg)" }]} />}
       >
         <div className="h-56">
@@ -629,12 +626,11 @@ function Expenses({ db }: DbProp) {
         <Stat label={`${t("Expenses")} · MTD`} value={tkShort(mtdTotal)} delta={<Delta value={pctOf(mtdTotal - lastSame, lastSame)} goodWhenUp={false} label={`vs same days of ${monthLabel(lastFrom)}`} />} />
         <Stat label="Average per day" value={tkShort(mtdTotal / Math.max(1, day))} sub={`${day} days this month`} />
         <Stat label="Largest head" value={<span className="block truncate text-[20px] leading-[28px]">{top ? EXPENSE_HEAD_LABEL[top.head] : "-"}</span>} sub={top ? `${tkShort(top.amount)} · ${pctOf(top.amount, total).toFixed(0)}% of period` : ""} />
-        <Stat label={t("Vouchers")} value={inPeriod.length.toLocaleString("en-IN")} sub="In the selected period" />
+        <Stat label={t("Vouchers")} value={inPeriod.length.toLocaleString("en-IN")} />
       </div>
       <div className="grid gap-5 lg:grid-cols-3">
         <Card
           title={t("Expenses by head")}
-          subtitle="Click a head to filter the list"
         >
           <div className="mb-4 rounded-xl bg-card-2 px-4 py-3">
             <div className="flex items-center justify-between gap-3">
@@ -687,7 +683,6 @@ function Expenses({ db }: DbProp) {
           />
         </Card>
       </div>
-      <p className="px-1 text-[12px] text-muted">Interest is debited by the bank on the 5th of each month against the CC account.</p>
     </div>
   );
 }

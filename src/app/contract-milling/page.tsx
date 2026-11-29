@@ -2,7 +2,7 @@
 
 import { ArrowRight, CheckCircle2, Factory, Handshake, Plus, Wallet, Warehouse } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import { Callout, Pills, n } from "@/components/commercial-ui";
+import { Pills, n } from "@/components/commercial-ui";
 import { Badge, Button, Card, Field, Input, Modal, PageHeader, Select, Stat, Table, Toast, type Col } from "@/components/ui";
 import { DEMO_TODAY, KG_PER_MAUND } from "@/lib/config";
 import { useT } from "@/lib/i18n";
@@ -126,7 +126,6 @@ export default function ContractMillingPage() {
     <div className="space-y-5">
       <PageHeader
         title={t("Contract Milling")}
-        subtitle={t("Milling traders' own paddy for a per-maund charge. Trader paddy is held separately from mill stock")}
         actions={
           <Button onClick={() => setAdding(true)}>
             <Plus size={16} /> {t("New job")}
@@ -156,7 +155,7 @@ export default function ContractMillingPage() {
         <Table cols={cols} rows={shown} rowKey={(j) => j.id} empty={t("No jobs")} />
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div>
         <Card title={t("Job flow")}>
           <div className="flex flex-wrap items-center gap-2">
             {FLOW.map((s, i) => (
@@ -168,13 +167,7 @@ export default function ContractMillingPage() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-sm text-muted">
-            {t("Paddy is weighed in against the trader's name, milled as a separate batch, and the rice, broken and bran are returned. The charge is billed per maund of paddy on delivery.")}
-          </p>
         </Card>
-        <Callout tone="gold" icon={<Warehouse size={18} />} title={t("Kept out of the mill's own stock")}>
-          {t("Trader paddy is a custody item: it does not count in stock value, bank drawing power or the mill's yield figures. Expected rice is shown at")} {Math.round(EXPECTED_YIELD * 1000) / 10}% {t("of paddy weight so shortfalls can be explained to the trader.")}
-        </Callout>
       </div>
 
       {adding && (

@@ -62,16 +62,14 @@ export default function ProcurementPage() {
 
   return (
     <div>
-      <PageHeader title={t("Paddy Procurement")} subtitle="Suppliers, purchases, dadon advances and broker commission in one place." />
+      <PageHeader title={t("Paddy Procurement")} />
       <PageBanner
         src={IMG.harvest}
         alt="Bullock carts bringing paddy harvest from the field"
         credit={photoCredit(IMG.harvest)}
         eyebrow="Aman season 2026 · paddy intake"
         title={`Paddy arriving from ${new Set(d.month.map((r) => db.suppliers.find((x) => x.id === r.supplierId)?.district)).size} districts this month`}
-      >
-        {tons(d.monthKg, 0)} bought from {new Set(d.month.map((r) => r.supplierId)).size} farmers, beparis and farias. Every truck is weighed and moisture-tested at the gate before it is priced.
-      </PageBanner>
+      />
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Bought this month" value={tons(d.monthKg, 0)} sub={`${maund(d.monthKg)} · ${d.month.length} trucks`} icon={<Wheat size={16} />} />
         <Stat label="Purchase value" value={tkShort(d.monthAmt)} sub={`Avg ৳${num(d.monthAmt / (d.monthKg / KG_PER_MAUND))}/md`} />
@@ -162,7 +160,6 @@ export default function ProcurementPage() {
               { key: "x", header: "", cell: (r) => <Button size="sm" variant="secondary" onClick={() => setAdvFor(r.s)}>Give dadon</Button> },
             ]}
           />
-          <p className="border-t border-line px-4 py-3 text-xs text-muted">Each delivery automatically deducts up to 25% of the bill against outstanding dadon. Beparis with no delivery for 14+ days are flagged.</p>
         </Card>
       )}
       {tab === "brokers" && (

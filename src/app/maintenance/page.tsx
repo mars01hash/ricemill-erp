@@ -104,7 +104,7 @@ export default function MaintenancePage() {
     <div>
       <PageHeader
         title={t("Maintenance & Utilities")}
-        subtitle={`${db.machines.length} ${t("machines")} · ${t("energy & fuel from completed batches")}`}
+        subtitle={`${db.machines.length} ${t("machines")}`}
         actions={
           <Button variant="danger" onClick={() => setOpen(true)}>
             {t("Log breakdown")}

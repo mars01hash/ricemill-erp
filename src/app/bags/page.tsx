@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertTriangle, Leaf, PackageOpen, Users, Wallet } from "lucide-react";
+import { AlertTriangle, PackageOpen, Users, Wallet } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import { Callout, Pills, n } from "@/components/commercial-ui";
+import { Pills, n } from "@/components/commercial-ui";
 import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Progress, Select, Stat, Table, Toast, type Col } from "@/components/ui";
 import { DEMO_TODAY } from "@/lib/config";
 import { PROC } from "@/lib/domain";
@@ -138,7 +138,6 @@ export default function BagsPage() {
     <div className="space-y-5">
       <PageHeader
         title={t("Bags & Packaging")}
-        subtitle={t("Jute bag stock, returnable bags with dealers and packaging cost")}
         actions={
           <>
             <Button variant="secondary" onClick={() => setMode("return")}>
@@ -167,9 +166,6 @@ export default function BagsPage() {
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1.6fr]">
         <div className="space-y-4">
-          <Callout tone="gold" icon={<Leaf size={18} />} title={t("Mandatory Jute Packaging Act, 2010")}>
-            {t("Rice and paddy must be packed and sold in jute bags. Mobile courts can fine mills and traders for using plastic sacks. DhanERP checks the bag type on every dispatch and keeps the record for inspection.")}
-          </Callout>
           <Card title={<span className="flex items-center gap-2">{t("Jute compliance, last 30 days")}</span>}>
             <div className="flex items-end justify-between">
               <div>

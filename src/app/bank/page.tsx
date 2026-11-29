@@ -153,7 +153,6 @@ export default function BankPage() {
                   <span>By-products ({num(dp.stock.byKg / 1000)} t)</span>
                   <span className="num">{tk(dp.stock.byVal)}</span>
                 </div>
-                <p className="mt-2 text-xs text-muted">Bran, broken and husk are excluded from drawing power under the sanction terms.</p>
               </div>
               <Button variant="secondary" onClick={() => setOpen(true)}>
                 Prepare statement for {monthLabel(DEMO_TODAY.slice(0, 7))}

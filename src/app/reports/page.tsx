@@ -24,7 +24,7 @@ export default function ReportsPage() {
     <div>
       <PageHeader
         title={t("Reports")}
-        subtitle={`${REPORTS.length} ${t("standard reports, exportable to PDF and Excel")}`}
+        subtitle={`${REPORTS.length} ${t("reports")}`}
         actions={
           <div className="relative">
             <Search size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />

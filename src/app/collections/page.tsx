@@ -62,7 +62,6 @@ export default function CollectionsPage() {
     <div>
       <PageHeader
         title={t("Collections")}
-        subtitle={t("Receivable ageing, credit control and dues recovery")}
         actions={
           <Button onClick={() => setPayFor("")}>
             {t("Receive payment")}
@@ -293,7 +292,6 @@ function ReceiveModal({ customers, initial, onClose, onSave }: { customers: Cust
             {pdc && <Badge tone="gold">Post-dated cheque (PDC)</Badge>}
           </div>
         )}
-        <p className="text-xs text-muted">Payment is allocated to the oldest unpaid invoices first. An SMS receipt is sent to the customer automatically.</p>
       </div>
     </Modal>
   );

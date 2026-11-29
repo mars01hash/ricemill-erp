@@ -60,7 +60,7 @@ export default function MarginPage() {
 
   return (
     <div>
-      <PageHeader title={t("Margin Calculator")} subtitle="Should I buy paddy at this price? Enter today's paddy and rice rates and get the expected profit per maund before you commit." />
+      <PageHeader title={t("Margin Calculator")} />
       <div className="grid gap-4 xl:grid-cols-5">
         <Card title="Inputs" className="xl:col-span-2">
           <div className="grid grid-cols-2 gap-3">

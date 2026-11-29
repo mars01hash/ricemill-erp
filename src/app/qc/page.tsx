@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertOctagon, CheckCircle2, Droplets, FlaskConical, Plus, Ruler } from "lucide-react";
+import { CheckCircle2, Droplets, FlaskConical, Plus, Ruler } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import { Callout, Pills, n } from "@/components/commercial-ui";
+import { Pills, n } from "@/components/commercial-ui";
 import { Badge, Button, Card, Field, Input, Modal, PageHeader, Select, Stat, Table, Toast, type Col, PageBanner } from "@/components/ui";
 import { DEMO_TODAY } from "@/lib/config";
 import { STD_DUST, STD_MOISTURE, paddyDeduction } from "@/lib/domain";
@@ -125,7 +125,6 @@ export default function QcPage() {
     <div className="space-y-5">
       <PageHeader
         title={t("Quality Control")}
-        subtitle={t("Paddy intake and finished rice tests: moisture, broken, chalky, grain length and foreign matter")}
         actions={
           <Button onClick={() => setAdding(true)}>
             <Plus size={16} /> {t("New test")}
@@ -137,10 +136,8 @@ export default function QcPage() {
         alt="Workers spreading paddy to dry on a chatal yard"
         credit={photoCredit(IMG.drying)}
         eyebrow={`Moisture standard ${STD_MOISTURE}% · dust ${STD_DUST}%`}
-        title="Paddy is dried and tested before it is priced"
-      >
-        Every truck is tested at the gate. Deductions follow the standard table, print on the weighbridge slip and reach the supplier by SMS.
-      </PageBanner>
+        title="Paddy quality testing"
+      />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t("Avg moisture")} value={pct(agg.paddyMoist)} sub={`${t("Paddy")} · ${t("rice")} ${pct(agg.riceMoist)}`} icon={<Droplets size={16} />} tone="info" />
@@ -260,9 +257,6 @@ export default function QcPage() {
               ))}
             </tbody>
           </table>
-          <Callout tone="info" icon={<AlertOctagon size={16} />} title={t("Applied automatically at the weighbridge")} className="mt-3">
-            {t("The QC reading from the gate flows into the paddy bill, and the supplier receives the deduction by SMS.")}
-          </Callout>
         </Card>
       </div>
 

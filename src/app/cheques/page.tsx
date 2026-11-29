@@ -70,7 +70,7 @@ export default function ChequesPage() {
 
   return (
     <div>
-      <PageHeader title={t("Cheque Register")} subtitle={t("Received and issued cheques, PDCs and clearing")} />
+      <PageHeader title={t("Cheque Register")} />
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t("Cheques due this week")} value={tkShort(sum(stats.inWeek))} sub={`${stats.inWeek.length} to receive · till ${fmtDay(weekEnd)}`} icon={<ArrowDownLeft size={16} />} tone="ok" />
         <Stat label={t("Issued, due this week")} value={tkShort(sum(stats.outWeek))} sub={`${stats.outWeek.length} cheques · keep bank funded`} icon={<ArrowUpRight size={16} />} tone="warn" />

@@ -22,7 +22,7 @@ export default function ApprovalsPage() {
 
   return (
     <div>
-      <PageHeader title={t("Approvals")} subtitle="Orders over credit limit, discounts, large purchases and dadon come here. The owner approves from anywhere, even a phone." />
+      <PageHeader title={t("Approvals")} />
       <div className="grid gap-5 lg:grid-cols-5">
         <div className="space-y-3 lg:col-span-3">
           <h2 className="text-sm font-semibold text-ink">{t("Pending approvals")} ({pending.length})</h2>

@@ -67,7 +67,6 @@ export default function InventoryPage() {
     <div>
       <PageHeader
         title={t("Stock & Godowns")}
-        subtitle="Live stock by godown, lot and item, with valuation, ageing and storage-loss estimate."
         actions={
           <Button variant="secondary" onClick={() => setTrf(true)}>
             Godown transfer
@@ -79,10 +78,8 @@ export default function InventoryPage() {
         alt="Paddy drying with jute sacks stacked in the godown shed"
         credit={photoCredit(IMG.godown)}
         eyebrow={`${db.godowns.length} godowns · Kalurghat, Chattogram`}
-        title="Every sack accounted for, from the chatal yard to the depot"
-      >
-        {tons(sum.paddyKg, 0)} of paddy and {tons(sum.riceKg, 0)} of rice in stock, worth {tkShort(sum.total)} at today&apos;s rates.
-      </PageBanner>
+        title={`${tons(sum.paddyKg, 0)} paddy · ${tons(sum.riceKg, 0)} rice in stock`}
+      />
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Total stock value" value={tkShort(sum.total)} icon={<Warehouse size={16} />} />
         <Stat label="Paddy" value={tons(sum.paddyKg, 0)} sub={`${maund(sum.paddyKg)} · ${tkShort(sum.paddyVal)}`} />
@@ -194,7 +191,6 @@ export default function InventoryPage() {
               { key: "x", header: "", cell: (r) => (r.age > 45 ? <Badge tone="danger">Mill first</Badge> : r.age > 25 ? <Badge tone="warn">Watch</Badge> : <Badge tone="ok">Fresh</Badge>) },
             ]}
           />
-          <p className="border-t border-line px-4 py-3 text-xs text-muted">Storage loss assumes 0.36% weight per month plus CC interest at {db.loan.rate}%. When holding cost per maund passes the expected price rise, holding stock stops paying.</p>
         </Card>
       )}
       {tab === "moves" && (

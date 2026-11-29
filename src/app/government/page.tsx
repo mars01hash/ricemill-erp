@@ -2,7 +2,7 @@
 
 import { CheckCircle2, Circle, FileText, Landmark, PackageCheck, Wallet } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import { Callout, n } from "@/components/commercial-ui";
+import { n } from "@/components/commercial-ui";
 import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Progress, Select, Stat, Table, Toast, type Col } from "@/components/ui";
 import { DEMO_TODAY } from "@/lib/config";
 import { useT } from "@/lib/i18n";
@@ -55,7 +55,6 @@ export default function GovernmentPage() {
     <div className="space-y-5">
       <PageHeader
         title={t("Government Supply")}
-        subtitle={t("Food Directorate (DG Food) procurement contracts: quota, deliveries, bills and dues")}
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -146,10 +145,6 @@ export default function GovernmentPage() {
           </ol>
         </Card>
       </div>
-
-      <Callout tone="info" icon={<Landmark size={18} />} title={t("How government supply works")}>
-        {t("The mill signs a procurement contract with the District/Regional Food Controller for a fixed quota at the government rate. Rice is delivered to the named CSD/LSD godown, checked by the Food Department inspector, and paid by bill after acknowledgement. Bills usually clear in 30 to 60 days, so dues are tracked separately from trade receivables.")}
-      </Callout>
 
       {deliver && (
         <DeliveryModal

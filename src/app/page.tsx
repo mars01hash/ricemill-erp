@@ -107,7 +107,7 @@ function OwnerDashboard() {
     <div className="space-y-6">
       <PageHeader
         title={`${greet}, ${firstName}`}
-        subtitle={B(`Here is ${fmtDate(DEMO_TODAY)} at the mill: paddy, production, money and what needs your attention.`, `${fmtDate(DEMO_TODAY)}: ধান, উৎপাদন, টাকা এবং যেসব বিষয়ে আপনার নজর দরকার।`)}
+        subtitle={fmtDate(DEMO_TODAY)}
         actions={
           <>
             <Link prefetch={false} href="/gate/" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line-strong bg-card px-4 text-[13.5px] font-semibold text-ink shadow-[0_1px_2px_rgba(15,29,51,0.06)] transition-all duration-150 hover:border-brand/35 hover:bg-card-2 active:scale-[0.98]">
@@ -171,7 +171,7 @@ function OwnerDashboard() {
       <div className="-mt-3 grid gap-6 xl:grid-cols-3">
         <SalesTrend stats={d.stats} />
 
-        <Card title={B("Financial position", "আর্থিক অবস্থা")} subtitle={B("Live, as of today", "আজকের হিসাবে")} pad={false}>
+        <Card title={B("Financial position", "আর্থিক অবস্থা")} pad={false}>
           <ul className="divide-y divide-line">
             <FinRow label={t("Cash & bank")} value={tkShort(d.cash)} hint={B("Cash, bank, bKash, Nagad", "নগদ, ব্যাংক, বিকাশ, নগদ")} href="/accounts/" />
             <FinRow label={t("Stock value")} value={tkShort(d.stock.total)} hint={`${B("Paddy", "ধান")} ${tons(d.stock.paddyKg, 0)} · ${B("Rice", "চাল")} ${tons(d.stock.riceKg, 0)}`} href="/inventory/" />
@@ -224,7 +224,6 @@ function OwnerDashboard() {
 
         <Card
           title={t("Alerts")}
-          subtitle={B("Needs your attention", "আপনার নজর দরকার")}
           pad={false}
           actions={<Badge tone="danger">{d.alerts.length}</Badge>}
         >
@@ -395,7 +394,7 @@ function RoleHome() {
   }[role as "gate" | "qc" | "sales" | "godown"];
   return (
     <div className="space-y-6">
-      <PageHeader title={config.title} subtitle={`${person.person} · ${person.label}. You see only the menus your role needs.`} />
+      <PageHeader title={config.title} subtitle={`${person.person} · ${person.label}`} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {config.stats.map(([l, v]) => (
           <Stat key={l} label={l} value={v} />

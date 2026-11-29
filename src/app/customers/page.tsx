@@ -136,7 +136,6 @@ export default function CustomersPage() {
     <div className="space-y-5">
       <PageHeader
         title={t("Customers")}
-        subtitle={t("Dealers, aratdars, retail, government and by-product buyers with credit control")}
         actions={
           <Button onClick={() => setAdding(true)}>
             {t("Add customer")}

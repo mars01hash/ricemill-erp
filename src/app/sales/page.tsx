@@ -60,7 +60,6 @@ export default function SalesPage() {
     <div>
       <PageHeader
         title={t("Sales Orders")}
-        subtitle="Quote → order → credit check → delivery challan → Mushak 6.3 invoice → collection."
         actions={
           <Button onClick={() => setNewOpen(true)}>
             <Plus size={16} /> {t("New order")}
@@ -73,9 +72,7 @@ export default function SalesPage() {
         credit={photoCredit(IMG.riceBags)}
         eyebrow="Dealers · aratdars · retail · government"
         title={`${tons(stats.riceKg, 0)} of rice sold this month`}
-      >
-        Credit is checked on every order. The challan, Mushak 6.3 invoice and collection all follow from the same record.
-      </PageBanner>
+      />
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Rice sold this month" value={tons(stats.riceKg, 0)} sub={tkShort(stats.riceVal)} icon={<ShoppingCart size={16} />} />
         <Stat label="By-product sales" value={tkShort(stats.byVal)} sub="Bran, husk, broken" tone="gold" />

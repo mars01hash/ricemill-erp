@@ -47,7 +47,7 @@ export default function LeakagePage() {
 
   return (
     <div>
-      <PageHeader title={t("Leakage Control")} subtitle="The system matches weighbridge, godown, mill floor and dispatch automatically and flags anything that does not add up, with the taka value, shift and batch." />
+      <PageHeader title={t("Leakage Control")} />
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Flagged this month" value={tkShort(month.reduce((a, i) => a + i.amount, 0))} sub={`${month.length} cases`} tone="danger" icon={<ShieldAlert size={16} />} />
         <Stat label="Low-yield batches (60d)" value={tkShort(byKind("yield"))} sub="Rice short vs standard yield" icon={<Factory size={16} />} />
@@ -88,7 +88,6 @@ export default function LeakagePage() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            <p className="text-xs text-muted">When one shift keeps showing up, it points to a person or a process. Before, this stayed invisible until the year-end stock count.</p>
           </Card>
         </div>
       )}
