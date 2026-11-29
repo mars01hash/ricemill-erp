@@ -527,6 +527,8 @@ export interface UiState {
   lang: "en" | "bn";
   theme: "light" | "dark";
   sidebarOpen: boolean;
+  collapsed: boolean;
+  setCollapsed: (c: boolean) => void;
   setRole: (r: Role) => void;
   setLang: (l: "en" | "bn") => void;
   setTheme: (t: "light" | "dark") => void;
@@ -540,6 +542,8 @@ export const useUi = create<UiState>()(
       lang: "en",
       theme: "light",
       sidebarOpen: false,
+      collapsed: false,
+      setCollapsed: (collapsed) => set({ collapsed }),
       setRole: (role) => {
         setActingRole(role);
         set({ role });
@@ -551,7 +555,7 @@ export const useUi = create<UiState>()(
     {
       name: "dhanerp-ui",
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ role: s.role, lang: s.lang, theme: s.theme }),
+      partialize: (s) => ({ role: s.role, lang: s.lang, theme: s.theme, collapsed: s.collapsed }),
       onRehydrateStorage: () => (s) => {
         if (s) setActingRole(s.role);
       },

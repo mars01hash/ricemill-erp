@@ -8,6 +8,8 @@ import {
   CalendarDays,
   Calculator,
   Check,
+  ChevronsLeft,
+  ChevronsRight,
   ChevronDown,
   ChevronRight,
   CornerDownLeft,
@@ -83,40 +85,54 @@ function initials(name: string) {
 /* ------------------------------------------------------------------ */
 /* Sidebar                                                             */
 /* ------------------------------------------------------------------ */
-function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarNav({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const role = useUi((s) => s.role);
   const path = usePathname();
   const t = useT();
   const pending = useDb((s) => s.approvals.filter((a) => a.status === "pending").length);
   return (
-    <nav className="side-scroll flex-1 space-y-6 overflow-y-auto px-3 py-5">
-      {NAV.map((g) => {
+    <nav className={cn("side-scroll relative flex-1 overflow-y-auto py-4", collapsed ? "space-y-3 px-3" : "space-y-5 px-3")}>
+      {NAV.map((g, gi) => {
         const items = g.items.filter((i) => i.roles.includes(role));
         if (!items.length) return null;
         return (
           <div key={g.label}>
-            <div className="mb-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-side-muted/80">{t(g.label)}</div>
-            <ul className="space-y-0.5">
+            {collapsed ? (
+              gi > 0 && <div className="mx-auto mb-3 h-px w-8 bg-white/10" />
+            ) : (
+              <div className="mb-2 flex items-center gap-2 px-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-side-muted/70">
+                {t(g.label)}
+                <span className="h-px flex-1 bg-white/[0.06]" />
+              </div>
+            )}
+            <ul className="space-y-1">
               {items.map((i) => {
                 const Icon = ICONS[i.icon] ?? LayoutDashboard;
                 const active = isActive(i.href, path);
+                const badge = i.href === "/approvals/" && pending > 0 ? pending : 0;
                 return (
                   <li key={i.href}>
                     <Link
                       href={i.href}
                       prefetch={false}
                       onClick={onNavigate}
+                      title={collapsed ? t(i.label) : undefined}
                       className={cn(
-                        "group relative flex items-center gap-3 rounded-lg px-3 py-[7px] text-[13.5px] transition-colors",
-                        active ? "bg-white/[0.08] font-medium text-white" : "text-side-ink hover:bg-white/[0.04] hover:text-white",
+                        "group relative flex items-center rounded-xl text-[13.5px] transition-all duration-200",
+                        collapsed ? "mx-auto h-10 w-10 justify-center" : "gap-3 px-3 py-2",
+                        active
+                          ? "bg-gradient-to-r from-[#4f5ef0] to-[#2f6bf5] font-medium text-white shadow-[0_8px_20px_-8px_rgba(79,94,240,0.75)]"
+                          : "text-side-ink hover:bg-white/[0.06] hover:text-white",
                       )}
                     >
-                      {active && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-side-active" />}
-                      <Icon size={17} strokeWidth={1.9} className={active ? "text-side-active" : "text-side-muted group-hover:text-side-ink"} />
-                      <span className="flex-1 truncate">{t(i.label)}</span>
-                      {i.href === "/approvals/" && pending > 0 && (
-                        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#e5484d] px-1.5 text-[10.5px] font-semibold text-white">{pending}</span>
-                      )}
+                      <Icon size={18} strokeWidth={1.9} className={cn("shrink-0 transition-colors", active ? "text-white" : "text-side-muted group-hover:text-white")} />
+                      {!collapsed && <span className="flex-1 truncate">{t(i.label)}</span>}
+                      {badge > 0 &&
+                        (collapsed ? (
+                          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#e5484d] px-1 text-[9.5px] font-bold text-white ring-2 ring-side">{badge}</span>
+                        ) : (
+                          <span className={cn("grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[10.5px] font-semibold", active ? "bg-white text-[#2f6bf5]" : "bg-[#e5484d] text-white")}>{badge}</span>
+                        ))}
                     </Link>
                   </li>
                 );
@@ -129,29 +145,49 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function SidebarFooter() {
+function SidebarWorkspace() {
+  return (
+    <div className="mx-3 mt-3 flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2.5">
+      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#e3b75e] to-[#b7791f] text-[11px] font-bold text-[#2b1d05]">{BRAND.company.split(" ").slice(0, 2).map((w) => w[0]).join("")}</div>
+      <div className="min-w-0 leading-tight">
+        <div className="truncate text-[12.5px] font-semibold text-white">{BRAND.company.replace(" Ltd.", "")}</div>
+        <div className="truncate text-[11px] text-side-muted">Chattogram · {BRAND.capacityTonsPerDay} t/day</div>
+      </div>
+    </div>
+  );
+}
+
+function SidebarFooter({ collapsed = false }: { collapsed?: boolean }) {
   const role = useUi((s) => s.role);
   const user = useAuth((s) => s.currentUser());
   const viewing = ROLES.find((r) => r.id === role)!;
   const own = ROLES.find((r) => r.id === user?.role);
+  const avatar = (
+    <div className="relative shrink-0">
+      <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-[#6d8bff] to-[#4f5ef0] text-[12px] font-semibold text-white ring-2 ring-white/10">{initials(user?.name ?? viewing.person)}</div>
+      <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#4ade80] ring-2 ring-side" />
+    </div>
+  );
+  if (collapsed)
+    return (
+      <div className="flex justify-center border-t border-white/[0.06] p-3" title={`${user?.name ?? viewing.person} · ${own?.label ?? ""}`}>
+        {avatar}
+      </div>
+    );
   return (
-    <div className="border-t border-side-line p-3">
-      <div className="flex items-center gap-3 rounded-lg px-2 py-2">
-        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#6d8bff] to-[#4f5ef0] text-[12px] font-semibold text-white">{initials(user?.name ?? viewing.person)}</div>
+    <div className="border-t border-white/[0.06] p-3">
+      <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.04] p-2.5">
+        {avatar}
         <div className="min-w-0 leading-tight">
           <div className="truncate text-[13px] font-medium text-white">{user?.name ?? viewing.person}</div>
           <div className="truncate text-[11.5px] text-side-muted">{own?.label}</div>
         </div>
       </div>
       {user && user.role !== role && (
-        <div className="mt-1 rounded-lg border border-[#6d8bff]/30 bg-[#6d8bff]/10 px-3 py-2 text-[11.5px] text-side-ink">
+        <div className="mt-2 rounded-xl border border-[#6d8bff]/30 bg-[#6d8bff]/10 px-3 py-2 text-[11.5px] text-side-ink">
           Viewing as <span className="font-semibold text-white">{viewing.label}</span>
         </div>
       )}
-      <div className="mt-2 rounded-lg bg-white/[0.04] px-3 py-2.5 text-[11.5px] leading-snug text-side-muted">
-        <div className="font-medium text-side-ink">{BRAND.company}</div>
-        <div>Capacity {BRAND.capacityTonsPerDay} t/day · Chattogram</div>
-      </div>
     </div>
   );
 }
@@ -528,6 +564,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const lang = useUi((s) => s.lang);
   const open = useUi((s) => s.sidebarOpen);
   const setSidebar = useUi((s) => s.setSidebar);
+  const collapsed = useUi((s) => s.collapsed);
+  const setCollapsed = useUi((s) => s.setCollapsed);
   const session = useAuth((s) => s.session);
   const isValid = useAuth((s) => s.isValid);
   const logout = useAuth((s) => s.logout);
@@ -582,24 +620,37 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
     );
 
-  const sidebar = (onNav?: () => void) => (
-    <div className="flex h-full flex-col bg-side">
-      <div className="flex h-[60px] items-center justify-between border-b border-side-line px-5">
-        <Logo onDark sub="by TechBeez" />
+  const sidebar = (onNav?: () => void, rail = false) => (
+    <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-[#0f1d33] via-[#0d1a2f] to-[#091325]">
+      <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-[#4f5ef0]/20 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-24 -right-28 h-64 w-64 rounded-full bg-[#2f6bf5]/10 blur-3xl" />
+      <div className={cn("relative flex h-[60px] shrink-0 items-center border-b border-white/[0.06]", rail ? "justify-center px-2" : "justify-between px-5")}>
+        {rail ? <LogoMark size={32} onDark /> : <Logo onDark sub="by TechBeez" />}
         {onNav && (
           <button onClick={onNav} className="rounded-md p-1 text-side-muted hover:text-white lg:hidden" aria-label="Close menu">
             <X size={18} />
           </button>
         )}
       </div>
-      <SidebarNav onNavigate={onNav} />
-      <SidebarFooter />
+      {!rail && <SidebarWorkspace />}
+      <SidebarNav onNavigate={onNav} collapsed={rail} />
+      <SidebarFooter collapsed={rail} />
     </div>
   );
 
   return (
     <div className="min-h-screen bg-bg">
-      <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-[248px] lg:block">{sidebar()}</aside>
+      <aside className={cn("no-print fixed inset-y-0 left-0 z-40 hidden transition-[width] duration-200 lg:block", collapsed ? "w-[76px]" : "w-[256px]")}>
+        {sidebar(undefined, collapsed)}
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          className="absolute -right-3 top-[72px] z-10 grid h-6 w-6 place-items-center rounded-full border border-line-strong bg-card text-ink-2 shadow-sm transition hover:bg-card-2 hover:text-ink"
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        >
+          {collapsed ? <ChevronsRight size={13} /> : <ChevronsLeft size={13} />}
+        </button>
+      </aside>
       {open && (
         <div className="no-print fixed inset-0 z-50 lg:hidden" onClick={() => setSidebar(false)}>
           <div className="absolute inset-0 bg-black/50" />
@@ -608,7 +659,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </aside>
         </div>
       )}
-      <div className="flex min-h-screen flex-col lg:pl-[248px]">
+      <div className={cn("flex min-h-screen flex-col transition-[padding] duration-200", collapsed ? "lg:pl-[76px]" : "lg:pl-[256px]")}>
         <Topbar onSearch={() => setPalette(true)} />
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:py-8">{children}</main>
         <AppFooter />
