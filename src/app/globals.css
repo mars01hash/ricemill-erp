@@ -1,26 +1,125 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f5f6f1;
+  --card: #ffffff;
+  --card-2: #f9faf6;
+  --border: #e3e6dc;
+  --text: #17201a;
+  --muted: #5d6a60;
+  --brand: #14532d;
+  --brand-2: #1f7a45;
+  --brand-soft: #e7f3ea;
+  --gold: #b7791f;
+  --gold-soft: #fbf1dc;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --warn: #b54708;
+  --warn-soft: #fef0e1;
+  --ok: #067647;
+  --ok-soft: #e3f6ec;
+  --info: #175cd3;
+  --info-soft: #e8f0fd;
+  --chart-1: #1f7a45;
+  --chart-2: #c8922a;
+  --chart-3: #3b82f6;
+  --chart-4: #8b5cf6;
+  --chart-5: #94a3b8;
+}
+
+[data-theme="dark"] {
+  --bg: #0e1410;
+  --card: #151d18;
+  --card-2: #1a241e;
+  --border: #26322b;
+  --text: #e7ece8;
+  --muted: #98a59c;
+  --brand: #4ade80;
+  --brand-2: #34c26b;
+  --brand-soft: #173022;
+  --gold: #e0b052;
+  --gold-soft: #33290f;
+  --danger: #f97066;
+  --danger-soft: #3a1714;
+  --warn: #fdb022;
+  --warn-soft: #3a2a10;
+  --ok: #47cd89;
+  --ok-soft: #12301f;
+  --info: #84adff;
+  --info-soft: #162447;
+  --chart-1: #47cd89;
+  --chart-2: #e0b052;
+  --chart-3: #84adff;
+  --chart-4: #b692f6;
+  --chart-5: #64748b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-brand-soft: var(--brand-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: var(--font-inter), var(--font-bangla), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Printing: only the print area */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0;
+    padding: 24px;
+    background: white;
+    color: black;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 8px;
 }
