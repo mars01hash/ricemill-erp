@@ -110,10 +110,10 @@ function OwnerDashboard() {
         subtitle={B(`Here is ${fmtDate(DEMO_TODAY)} at the mill: paddy, production, money and what needs your attention.`, `${fmtDate(DEMO_TODAY)}: ধান, উৎপাদন, টাকা এবং যেসব বিষয়ে আপনার নজর দরকার।`)}
         actions={
           <>
-            <Link prefetch={false} href="/gate/" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-card px-3.5 text-[13.5px] font-medium text-ink shadow-xs transition hover:bg-card-2">
+            <Link prefetch={false} href="/gate/" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line-strong bg-card px-4 text-[13.5px] font-semibold text-ink shadow-[0_1px_2px_rgba(15,29,51,0.06)] transition-all duration-150 hover:border-brand/35 hover:bg-card-2 active:scale-[0.98]">
               {t("New gate entry")}
             </Link>
-            <Link prefetch={false} href="/margin/" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3.5 text-[13.5px] font-medium text-brand-ink shadow-xs transition hover:bg-brand-2">
+            <Link prefetch={false} href="/margin/" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3b74f0] to-brand px-4 text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(15,29,51,0.12),0_6px_16px_-6px_rgba(37,99,235,0.55)] transition-all duration-150 hover:to-brand-2 active:scale-[0.98] dark:text-[#071226]">
               {B("Should I buy paddy today?", "আজ কি ধান কিনব?")}
             </Link>
           </>

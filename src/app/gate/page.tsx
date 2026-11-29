@@ -250,7 +250,7 @@ function WeightBox({ label, val, busy, onCapture, onChange, hint }: { label: str
         </Button>
       </div>
       <div className="mt-2 flex items-center gap-2">
-        <span className="text-xs text-muted">or type:</span>
+        <span className="shrink-0 whitespace-nowrap text-xs text-muted">or type</span>
         <Input type="number" value={val ?? ""} onChange={(e) => onChange(Number(e.target.value))} className="!py-1" />
       </div>
       {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}

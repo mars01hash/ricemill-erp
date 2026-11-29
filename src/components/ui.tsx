@@ -152,19 +152,22 @@ export function Stat({ label, value, sub, delta, spark }: { label: string; value
 /* ------------------------------------------------------------------ */
 type BtnVariant = "primary" | "secondary" | "ghost" | "danger" | "gold";
 const btnCls: Record<BtnVariant, string> = {
-  primary: "bg-brand text-brand-ink shadow-xs hover:bg-brand-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]",
-  gold: "bg-indigo text-white shadow-xs hover:opacity-90 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] dark:text-[#071226]",
-  secondary: "border border-line-strong bg-card text-ink shadow-xs hover:bg-card-2",
+  primary:
+    "bg-gradient-to-b from-[#3b74f0] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(15,29,51,0.12),0_6px_16px_-6px_rgba(37,99,235,0.55)] hover:from-[#4a80f5] hover:to-brand-2 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_4px_rgba(15,29,51,0.12),0_10px_22px_-8px_rgba(37,99,235,0.65)] dark:from-[#6d9bff] dark:to-brand dark:text-[#071226]",
+  gold:
+    "bg-gradient-to-b from-[#6774f5] to-indigo text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(15,29,51,0.12),0_6px_16px_-6px_rgba(79,94,240,0.55)] hover:brightness-110 dark:text-[#071226]",
+  secondary: "border border-line-strong bg-card text-ink shadow-[0_1px_2px_rgba(15,29,51,0.06)] hover:border-brand/35 hover:bg-card-2 hover:text-ink",
   ghost: "text-ink-2 hover:bg-card-3 hover:text-ink",
-  danger: "bg-danger text-white shadow-xs hover:opacity-90 dark:text-black",
+  danger:
+    "bg-gradient-to-b from-[#e0504c] to-danger text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_6px_16px_-6px_rgba(196,50,47,0.5)] hover:brightness-110 dark:text-black",
 };
 export function Button({ variant = "primary", size = "md", className, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: "sm" | "md" }) {
   return (
     <button
       {...p}
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium transition-colors focus-visible:ring-4 focus-visible:ring-[var(--brand-ring)] disabled:cursor-not-allowed disabled:opacity-50",
-        size === "sm" ? "h-8 px-2.5 text-[12.5px]" : "h-9 px-3.5 text-[13.5px]",
+        "inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap font-semibold tracking-[-0.005em] transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--brand-ring)] disabled:pointer-events-none disabled:opacity-50",
+        size === "sm" ? "h-8 rounded-lg px-3 text-[12.5px]" : "h-10 rounded-xl px-4 text-[13.5px]",
         btnCls[variant],
         className,
       )}
@@ -177,22 +180,22 @@ export function Button({ variant = "primary", size = "md", className, ...p }: Re
 /* ------------------------------------------------------------------ */
 export function Field({ label, children, hint, className }: { label: string; children: ReactNode; hint?: ReactNode; className?: string }) {
   return (
-    <label className={cn("block", className)}>
-      <span className="mb-1.5 block text-[12.5px] font-medium text-ink-2">{label}</span>
+    <label className={cn("group/field block", className)}>
+      <span className="mb-1.5 block text-[12.5px] font-semibold text-ink-2 transition-colors group-focus-within/field:text-brand">{label}</span>
       {children}
-      {hint && <span className="mt-1.5 block text-xs text-muted">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-[11.5px] leading-snug text-muted">{hint}</span>}
     </label>
   );
 }
 
 const inputCls =
-  "h-9 w-full rounded-lg border border-line-strong bg-card px-3 text-[13.5px] text-ink shadow-xs outline-none transition placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-[var(--brand-ring)]";
+  "h-10 w-full rounded-xl border border-line-strong bg-card px-3.5 text-[13.5px] text-ink shadow-[inset_0_1px_2px_rgba(15,29,51,0.04)] outline-none transition duration-150 focus-visible:outline-none placeholder:text-muted/80 hover:border-[color-mix(in_oklab,var(--brand)_35%,var(--border-strong))] focus:border-brand focus:bg-card focus:shadow-[0_0_0_4px_var(--brand-ring)] disabled:cursor-not-allowed disabled:bg-card-2 disabled:text-muted";
 export function Input(p: React.ComponentProps<"input">) {
   return <input {...p} className={cn(inputCls, "num", p.className)} />;
 }
 export function Select({ options, ...p }: React.SelectHTMLAttributes<HTMLSelectElement> & { options: { value: string; label: string }[] }) {
   return (
-    <select {...p} className={cn(inputCls, "cursor-pointer pr-8", p.className)}>
+    <select {...p} className={cn(inputCls, "tb-select cursor-pointer appearance-none pr-10", p.className)}>
       {options.map((o) => (
         <option key={o.value} value={o.value}>
           {o.label}
@@ -324,19 +327,26 @@ export function Modal({ open, onClose, title, description, children, footer, wid
 /* ------------------------------------------------------------------ */
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: ReactNode }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className="mb-5 flex gap-6 overflow-x-auto border-b border-line">
-      {tabs.map((t) => (
-        <button
-          key={t.id}
-          onClick={() => onChange(t.id)}
-          className={cn(
-            "-mb-px whitespace-nowrap border-b-2 pb-2.5 pt-1 text-[13.5px] font-medium transition-colors",
-            value === t.id ? "border-brand text-ink" : "border-transparent text-muted hover:border-line-strong hover:text-ink",
-          )}
-        >
-          {t.label}
-        </button>
-      ))}
+    <div className="mb-5 overflow-x-auto">
+      <div role="tablist" className="inline-flex min-w-max gap-1 rounded-xl border border-line bg-card-2 p-1 shadow-[inset_0_1px_2px_rgba(15,29,51,0.04)]">
+        {tabs.map((t) => {
+          const on = value === t.id;
+          return (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={on}
+              onClick={() => onChange(t.id)}
+              className={cn(
+                "whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[13px] font-semibold transition-all duration-150",
+                on ? "bg-card text-ink shadow-[0_1px_2px_rgba(15,29,51,0.08),0_4px_10px_-4px_rgba(15,29,51,0.12)] ring-1 ring-line" : "text-muted hover:bg-card/60 hover:text-ink",
+              )}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
