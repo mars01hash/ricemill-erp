@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownLeft, ArrowUpRight, Gauge, Plus, Route, Search, Truck as TruckIcon, Wallet, Weight } from "lucide-react";
+import { Gauge, Plus, Route, Search, Wallet, Weight } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Pills, n } from "@/components/commercial-ui";
@@ -91,9 +91,9 @@ export default function TransportPage() {
       header: t("Direction"),
       cell: (x) =>
         x.direction === "outbound" ? (
-          <Badge tone="brand"><ArrowUpRight size={12} /> {t("Outbound")}</Badge>
+          <Badge tone="brand">{t("Outbound")}</Badge>
         ) : (
-          <Badge tone="gold"><ArrowDownLeft size={12} /> {t("Inbound")}</Badge>
+          <Badge tone="gold">{t("Inbound")}</Badge>
         ),
     },
     {
@@ -139,12 +139,9 @@ export default function TransportPage() {
           return (
             <div key={tr.id} className="rounded-xl border border-line bg-card p-4">
               <div className="flex items-start justify-between gap-2">
-                <div className={cn("rounded-lg p-2", tr.status === "available" ? "bg-ok-soft text-ok" : tr.status === "on_trip" ? "bg-info-soft text-info" : "bg-warn-soft text-warn")}>
-                  <TruckIcon size={18} />
-                </div>
+                <div className="font-semibold text-ink">{tr.regNo}</div>
                 <Badge tone={STATUS_TONE[tr.status]}>{t(STATUS_LABEL[tr.status])}</Badge>
               </div>
-              <div className="mt-3 font-semibold text-ink">{tr.regNo}</div>
               <div className="text-xs text-muted">
                 {tr.owned ? t("Own truck") : t("Rental")} · {tons(tr.capacityKg, 0)} · {tr.driver}
               </div>
@@ -272,7 +269,7 @@ function NewTripModal({ onClose, onSaved }: { onClose: () => void; onSaved: (msg
         <>
           <Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button>
           <Button onClick={save} disabled={!valid}>
-            <Plus size={16} /> {t("Save trip")}
+            {t("Save trip")}
           </Button>
         </>
       }

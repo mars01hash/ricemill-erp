@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Leaf, Package, PackageOpen, RotateCcw, ShieldCheck, Users, Wallet } from "lucide-react";
+import { AlertTriangle, Leaf, PackageOpen, Users, Wallet } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { Callout, Pills, n } from "@/components/commercial-ui";
 import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Progress, Select, Stat, Table, Toast, type Col } from "@/components/ui";
@@ -9,7 +9,7 @@ import { PROC } from "@/lib/domain";
 import { useT } from "@/lib/i18n";
 import { useDb } from "@/lib/store";
 import type { BagStock } from "@/lib/types";
-import { addDays, cn, kg, num, pct, tk, tkShort } from "@/lib/util";
+import { addDays, kg, num, pct, tk, tkShort } from "@/lib/util";
 
 type Mode = "receive" | "issue" | "return";
 
@@ -87,9 +87,6 @@ export default function BagsPage() {
       header: t("Bag"),
       cell: (b) => (
         <div className="flex items-center gap-2.5">
-          <div className={cn("rounded-lg p-1.5", b.item.includes("jute") || b.item.includes("used") ? "bg-gold-soft text-gold" : "bg-info-soft text-info")}>
-            <Package size={15} />
-          </div>
           <div>
             <div className="font-medium">{b.label}</div>
             <div className="text-xs text-muted">{b.item.includes("jute") || b.item.includes("used") ? t("Jute (Act compliant)") : t("Branded retail pack")}</div>
@@ -103,7 +100,7 @@ export default function BagsPage() {
       align: "right",
       cell: (b) => (
         <div className="flex items-center justify-end gap-2">
-          {b.min > 0 && b.inStock < b.min && <Badge tone="danger"><AlertTriangle size={11} /> {t("Low")}</Badge>}
+          {b.min > 0 && b.inStock < b.min && <Badge tone="danger">{t("Low")}</Badge>}
           <span className="font-semibold">{num(b.inStock)}</span>
         </div>
       ),
@@ -145,13 +142,13 @@ export default function BagsPage() {
         actions={
           <>
             <Button variant="secondary" onClick={() => setMode("return")}>
-              <RotateCcw size={16} /> {t("Dealer return")}
+              {t("Dealer return")}
             </Button>
             <Button variant="secondary" onClick={() => setMode("issue")}>
-              <ArrowUpFromLine size={16} /> {t("Issue bags")}
+              {t("Issue bags")}
             </Button>
             <Button onClick={() => setMode("receive")}>
-              <ArrowDownToLine size={16} /> {t("Receive bags")}
+              {t("Receive bags")}
             </Button>
           </>
         }
@@ -173,7 +170,7 @@ export default function BagsPage() {
           <Callout tone="gold" icon={<Leaf size={18} />} title={t("Mandatory Jute Packaging Act, 2010")}>
             {t("Rice and paddy must be packed and sold in jute bags. Mobile courts can fine mills and traders for using plastic sacks. DhanERP checks the bag type on every dispatch and keeps the record for inspection.")}
           </Callout>
-          <Card title={<span className="flex items-center gap-2"><ShieldCheck size={16} className="text-brand" /> {t("Jute compliance, last 30 days")}</span>}>
+          <Card title={<span className="flex items-center gap-2">{t("Jute compliance, last 30 days")}</span>}>
             <div className="flex items-end justify-between">
               <div>
                 <div className="num text-3xl font-semibold text-ink">{pct(recent.compliance)}</div>

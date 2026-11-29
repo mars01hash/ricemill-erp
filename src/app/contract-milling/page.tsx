@@ -107,7 +107,7 @@ export default function ContractMillingPage() {
           </span>
         ) : (
           <Button size="sm" variant={j.status === "ready" ? "primary" : "secondary"} onClick={() => advance(j)}>
-            {t(NEXT_LABEL[j.status] ?? "")} <ArrowRight size={13} />
+            {t(NEXT_LABEL[j.status] ?? "")}
           </Button>
         ),
     },

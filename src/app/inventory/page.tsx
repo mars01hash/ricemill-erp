@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Warehouse } from "lucide-react";
+import { Warehouse } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SERIES, SegmentedBar } from "@/components/charts";
 import { Badge, Button, Card, Field, Input, Modal, PageHeader, Progress, Select, Stat, Table, Tabs, Toast } from "@/components/ui";
@@ -69,7 +69,7 @@ export default function InventoryPage() {
         subtitle="Live stock by godown, lot and item, with valuation, ageing and storage-loss estimate."
         actions={
           <Button variant="secondary" onClick={() => setTrf(true)}>
-            <ArrowLeftRight size={16} /> Godown transfer
+            Godown transfer
           </Button>
         }
       />

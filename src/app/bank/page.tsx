@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, FileText, Gauge, Percent, ShieldCheck, Wheat } from "lucide-react";
+import { Building2, Gauge, Percent, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SignatureLines } from "@/components/finance-common";
 import { DocHeader, PrintSheet } from "@/components/shell";
@@ -92,7 +92,7 @@ export default function BankPage() {
         subtitle={`${loan.bank} · ${loan.account}`}
         actions={
           <Button onClick={() => setOpen(true)}>
-            <FileText size={16} /> {t("Monthly stock statement")}
+            {t("Monthly stock statement")}
           </Button>
         }
       />
@@ -147,7 +147,7 @@ export default function BankPage() {
               </div>
               <div className="rounded-xl border border-line p-4 text-sm">
                 <div className="mb-2 flex items-center gap-2 font-medium text-ink">
-                  <Wheat size={16} className="text-gold" /> {t("Not hypothecated")}
+                  {t("Not hypothecated")}
                 </div>
                 <div className="flex justify-between text-muted">
                   <span>By-products ({num(dp.stock.byKg / 1000)} t)</span>
@@ -156,7 +156,7 @@ export default function BankPage() {
                 <p className="mt-2 text-xs text-muted">Bran, broken and husk are excluded from drawing power under the sanction terms.</p>
               </div>
               <Button variant="secondary" onClick={() => setOpen(true)}>
-                <FileText size={16} /> Prepare statement for {monthLabel(DEMO_TODAY.slice(0, 7))}
+                Prepare statement for {monthLabel(DEMO_TODAY.slice(0, 7))}
               </Button>
             </div>
           </div>

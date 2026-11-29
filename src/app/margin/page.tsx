@@ -153,7 +153,7 @@ export default function MarginPage() {
               <table className="w-full min-w-[460px] text-sm">
                 <thead>
                   <tr className="text-xs text-muted">
-                    <th className="px-2 py-1 text-left">Rice ৳/kg ↓ · Paddy ৳/md →</th>
+                    <th className="px-2 py-1 text-left">Rows: rice ৳/kg · Columns: paddy ৳/md</th>
                     {sens[0].cells.map((c) => (
                       <th key={c.dp} className="num px-2 py-1 text-right">{num(paddyRate + c.dp)}</th>
                     ))}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, Building2, Info, Landmark, Smartphone, Wallet } from "lucide-react";
+import { Banknote, Building2, Smartphone, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartTooltip, Legend as ChartLegend, SERIES, axisProps, barProps, gridProps } from "@/components/charts";
@@ -44,8 +44,7 @@ export default function AccountsPage() {
       {tab === "bs" && <BalanceSheet db={db} />}
       {tab === "daybook" && <DayBook db={db} />}
       {tab === "expenses" && <Expenses db={db} />}
-      <div className="mt-6 flex items-start gap-2 rounded-lg border border-line bg-card-2 px-3 py-2 text-xs text-muted">
-        <Info size={14} className="mt-0.5 shrink-0 text-info" />
+      <div className="mt-6 rounded-lg border border-line bg-card-2 px-3 py-2 text-xs text-muted">
         <span>VAT: rice is a VAT-exempt basic food; Mushak 6.3 invoices issued at 0%.</span>
       </div>
     </div>
@@ -418,7 +417,7 @@ function Expenses({ db }: DbProp) {
         />
       </Card>
       <div className="lg:col-span-3 flex items-center gap-2 text-xs text-muted">
-        <Landmark size={14} /> Interest is debited by the bank on the 5th of each month against the CC account.
+        Interest is debited by the bank on the 5th of each month against the CC account.
       </div>
     </div>
   );

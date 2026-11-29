@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CalendarClock, HandCoins, MessageSquareText, Plus, TrendingUp } from "lucide-react";
+import { AlertTriangle, CalendarClock, HandCoins, TrendingUp } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { METHOD_LABEL } from "@/components/finance-common";
 import { Badge, Button, Card, Field, Input, Modal, PageHeader, Progress, Select, Stat, Table, Toast } from "@/components/ui";
@@ -65,7 +65,7 @@ export default function CollectionsPage() {
         subtitle={t("Receivable ageing, credit control and dues recovery")}
         actions={
           <Button onClick={() => setPayFor("")}>
-            <Plus size={16} /> {t("Receive payment")}
+            {t("Receive payment")}
           </Button>
         }
       />
@@ -145,14 +145,14 @@ export default function CollectionsPage() {
                 return (
                   <div className="flex justify-end gap-1.5">
                     <Button size="sm" variant="secondary" onClick={() => setPayFor(r.customer.id)}>
-                      <HandCoins size={14} /> {t("Receive")}
+                      {t("Receive")}
                     </Button>
                     {od > 0 &&
                       (reminded[r.customer.id] ? (
                         <Badge tone="ok">SMS sent</Badge>
                       ) : (
                         <Button size="sm" variant="ghost" onClick={() => remind(r)} title="Send SMS reminder">
-                          <MessageSquareText size={14} /> {t("Remind")}
+                          {t("Remind")}
                         </Button>
                       ))}
                   </div>

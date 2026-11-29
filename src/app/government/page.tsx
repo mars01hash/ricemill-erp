@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Circle, ClipboardCheck, FileText, Landmark, PackageCheck, Truck, Wallet } from "lucide-react";
+import { CheckCircle2, Circle, FileText, Landmark, PackageCheck, Wallet } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { Callout, n } from "@/components/commercial-ui";
 import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Progress, Select, Stat, Table, Toast, type Col } from "@/components/ui";
@@ -120,7 +120,7 @@ export default function GovernmentPage() {
               </div>
               <div className="mt-4 flex justify-end">
                 <Button size="sm" onClick={() => setDeliver(g)} disabled={done}>
-                  <Truck size={14} /> {t("Record delivery")}
+                  {t("Record delivery")}
                 </Button>
               </div>
             </Card>
@@ -132,7 +132,7 @@ export default function GovernmentPage() {
         <Card title={t("Government customers")} pad={false}>
           <Table cols={custCols} rows={govCustomers} rowKey={(c) => c.id} empty={t("No government customers")} />
         </Card>
-        <Card title={<span className="flex items-center gap-2"><ClipboardCheck size={16} className="text-brand" /> {t("Documents needed per delivery")}</span>}>
+        <Card title={<span className="flex items-center gap-2">{t("Documents needed per delivery")}</span>}>
           <ol className="space-y-3">
             {DOCS.map((d, i) => (
               <li key={d.id} className="flex gap-3">
@@ -212,7 +212,7 @@ function DeliveryModal({ contract, onClose, onSaved }: { contract: GovContract; 
         <>
           <Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button>
           <Button onClick={save} disabled={!valid}>
-            <PackageCheck size={16} /> {t("Save delivery & bill")}
+            {t("Save delivery & bill")}
           </Button>
         </>
       }

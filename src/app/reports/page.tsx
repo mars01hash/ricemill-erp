@@ -1,23 +1,14 @@
 "use client";
 
-import { BadgeCheck, Factory, FileDown, FileSpreadsheet, Landmark, Search, ShoppingCart, Warehouse, Wheat } from "lucide-react";
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { PrintTable, downloadCsv } from "@/components/finance-common";
-import { REPORTS, REPORT_GROUPS, type ReportDef, type ReportGroup } from "@/components/finance-reports";
+import { REPORTS, REPORT_GROUPS, type ReportDef } from "@/components/finance-reports";
 import { DocHeader, PrintSheet } from "@/components/shell";
 import { Badge, Button, Card, Input, Modal, PageHeader } from "@/components/ui";
 import { DEMO_TODAY } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 import { useDb } from "@/lib/store";
-
-const GROUP_ICON: Record<ReportGroup, React.ComponentType<{ size?: number; className?: string }>> = {
-  Procurement: Wheat,
-  Production: Factory,
-  Inventory: Warehouse,
-  Sales: ShoppingCart,
-  Finance: Landmark,
-  Compliance: BadgeCheck,
-};
 
 export default function ReportsPage() {
   const t = useT();
@@ -45,11 +36,10 @@ export default function ReportsPage() {
         {REPORT_GROUPS.map((g) => {
           const items = shown.filter((r) => r.group === g);
           if (!items.length) return null;
-          const Icon = GROUP_ICON[g];
           return (
             <section key={g}>
               <h2 className="mb-2.5 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted">
-                <Icon size={16} className="text-brand" /> {t(g)}
+                {t(g)}
                 <span className="font-normal normal-case">({items.length})</span>
               </h2>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -58,7 +48,6 @@ export default function ReportsPage() {
                     <Card className="h-full transition group-hover:border-brand/50 group-hover:shadow-md">
                       <div className="flex items-start justify-between gap-2">
                         <div className="font-medium text-ink group-hover:text-brand">{r.title}</div>
-                        <FileSpreadsheet size={16} className="shrink-0 text-muted group-hover:text-brand" />
                       </div>
                       <p className="mt-1.5 text-xs leading-relaxed text-muted">{r.desc}</p>
                       <div className="mt-3">
@@ -91,10 +80,10 @@ function ReportModal({ report, onClose }: { report: ReportDef; onClose: () => vo
       footer={
         <>
           <Button variant="secondary" onClick={() => downloadCsv(report.title, data)}>
-            <FileSpreadsheet size={16} /> Export Excel
+            Export Excel
           </Button>
           <Button onClick={() => window.print()}>
-            <FileDown size={16} /> Export PDF
+            Export PDF
           </Button>
         </>
       }

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertOctagon, ArrowDownLeft, ArrowUpRight, CalendarDays, Clock } from "lucide-react";
+import { AlertOctagon, ArrowDownLeft, ArrowUpRight, Clock } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { Badge, Button, Card, PageHeader, Stat, Tabs, Toast } from "@/components/ui";
 import { DEMO_TODAY } from "@/lib/config";
@@ -97,7 +97,7 @@ export default function ChequesPage() {
       )}
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card title={<span className="flex items-center gap-2"><CalendarDays size={16} className="text-brand" /> {t("Next 14 days")}</span>} className="lg:order-2">
+        <Card title={<span className="flex items-center gap-2">{t("Next 14 days")}</span>} className="lg:order-2">
           {overdueOpen.length > 0 && (
             <div className="mb-3 rounded-lg bg-warn-soft px-3 py-2 text-xs text-warn">
               {overdueOpen.length} open cheque(s) past due date: {tk(sum(overdueOpen))}

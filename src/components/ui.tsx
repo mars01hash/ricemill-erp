@@ -121,12 +121,11 @@ export function Delta({ value, goodWhenUp = true, suffix = "%", label }: { value
   );
 }
 
-export function Stat({ label, value, sub, tone, icon, delta, spark }: { label: string; value: ReactNode; sub?: ReactNode; tone?: Tone; icon?: ReactNode; delta?: ReactNode; spark?: number[] }) {
+export function Stat({ label, value, sub, delta, spark }: { label: string; value: ReactNode; sub?: ReactNode; tone?: Tone; icon?: ReactNode; delta?: ReactNode; spark?: number[] }) {
   return (
     <div className="flex min-w-0 flex-col rounded-xl border border-line bg-card p-4 shadow-xs sm:p-5">
       <div className="flex items-start justify-between gap-2">
         <span className="text-[12.5px] font-medium text-muted">{label}</span>
-        {icon && <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg", tone && tone !== "brand" ? toneCls[tone] : "bg-card-3 text-ink-2")}>{icon}</span>}
       </div>
       <div className="num mt-1.5 text-[26px] font-semibold leading-none tracking-tight text-ink">{value}</div>
       {(delta || spark) && (

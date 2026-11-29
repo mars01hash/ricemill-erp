@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertOctagon, CheckCircle2, Droplets, FlaskConical, PauseCircle, Plus, Ruler, XCircle } from "lucide-react";
+import { AlertOctagon, CheckCircle2, Droplets, FlaskConical, Plus, Ruler } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { Callout, Pills, n } from "@/components/commercial-ui";
 import { Badge, Button, Card, Field, Input, Modal, PageHeader, Select, Stat, Table, Toast, type Col } from "@/components/ui";
@@ -140,7 +140,7 @@ export default function QcPage() {
       </div>
 
       {agg.held.length > 0 && (
-        <Card title={<span className="flex items-center gap-2"><PauseCircle size={16} className="text-warn" /> {t("Held lots")} <Badge tone="warn">{agg.held.length}</Badge></span>}>
+        <Card title={<span className="flex items-center gap-2">{t("Held lots")} <Badge tone="warn">{agg.held.length}</Badge></span>}>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {agg.held.map((q) => {
               const info = refInfo(q);
@@ -162,10 +162,10 @@ export default function QcPage() {
                   </div>
                   <div className="mt-3 flex gap-2">
                     <Button size="sm" variant="secondary" onClick={() => setRes(q, "pass")}>
-                      <CheckCircle2 size={13} /> {t(q.refKind === "receipt" ? "Release after drying" : "Release")}
+                      {t(q.refKind === "receipt" ? "Release after drying" : "Release")}
                     </Button>
                     <Button size="sm" variant="ghost" className="text-danger" onClick={() => setRes(q, "fail")}>
-                      <XCircle size={13} /> {t("Reject")}
+                      {t("Reject")}
                     </Button>
                   </div>
                 </div>
@@ -317,7 +317,7 @@ function NewTestModal({ onClose, onSaved }: { onClose: () => void; onSaved: (msg
         <>
           <Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button>
           <Button onClick={save} disabled={!valid}>
-            <FlaskConical size={16} /> {t("Save test")}
+            {t("Save test")}
           </Button>
         </>
       }

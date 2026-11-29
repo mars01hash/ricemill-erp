@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, Factory, Flame, Plus, Zap } from "lucide-react";
+import { Check, Factory, Flame, Plus, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Select, Stat, Table, Toast } from "@/components/ui";
 import { batchEconomics } from "@/lib/calc";
@@ -79,12 +79,12 @@ export default function ProductionPage() {
                   <div className="ml-auto flex gap-2">
                     {!last && (
                       <Button size="sm" variant="secondary" onClick={() => db.advanceBatch(b.id)}>
-                        {b.status === "planned" ? "Start" : "Next stage"} <ChevronRight size={14} />
+                        {b.status === "planned" ? "Start" : "Next stage"}
                       </Button>
                     )}
                     {b.status === "in_progress" && (
                       <Button size="sm" onClick={() => setCompleteFor(b.id)}>
-                        <Check size={14} /> Record output
+                        Record output
                       </Button>
                     )}
                   </div>
@@ -251,7 +251,7 @@ function BatchDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const v = db.varieties.find((x) => x.id === b.varietyId)!;
   return (
     <Modal open onClose={onClose} title={`Batch ${id} · ${v.name} ${b.process}`} wide>
-      {b.flagged && <div className="mb-3 rounded-lg bg-danger-soft p-2.5 text-sm text-danger">⚠ {b.flagged}. Check shift {b.shift} ({b.supervisor}) and the paddy lots below.</div>}
+      {b.flagged && <div className="mb-3 rounded-lg bg-danger-soft p-2.5 text-sm text-danger">{b.flagged}. Check shift {b.shift} ({b.supervisor}) and the paddy lots below.</div>}
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Output">
           {b.out && (

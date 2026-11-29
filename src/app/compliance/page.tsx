@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, FileText, Leaf, Percent, RefreshCw, Send, ShieldCheck, TriangleAlert } from "lucide-react";
+import { FileText, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { BRAND, DEMO_TODAY } from "@/lib/config";
 import { useT } from "@/lib/i18n";
@@ -116,7 +116,7 @@ export default function CompliancePage() {
       cell: (l) =>
         l.permanent ? null : (
           <Button size="sm" variant={l.days <= 30 ? "primary" : "secondary"} onClick={() => renew(l)}>
-            <RefreshCw size={13} /> {t("Renew")}
+            {t("Renew")}
           </Button>
         ),
     },
@@ -144,7 +144,7 @@ export default function CompliancePage() {
         subtitle={`${t("Licences, VAT (Mushak) and withholding tax")} · BIN ${BRAND.bin}`}
         actions={
           <Button variant="gold" onClick={remind}>
-            <Send size={15} /> {t("Send reminder SMS to owner")}
+            {t("Send reminder SMS to owner")}
           </Button>
         }
       />
@@ -171,7 +171,7 @@ export default function CompliancePage() {
       </Card>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
-        <Card title={<span className="flex items-center gap-2"><Percent size={15} className="text-brand" /> {t("VAT · Mushak")} {monthLabel(MONTH)}</span>}>
+        <Card title={<span className="flex items-center gap-2">{t("VAT · Mushak")} {monthLabel(MONTH)}</span>}>
           <KV
             items={[
               [t("Mushak 6.3 invoices issued"), num(tax.inv.length)],
@@ -186,7 +186,7 @@ export default function CompliancePage() {
           </div>
         </Card>
 
-        <Card title={<span className="flex items-center gap-2"><FileText size={15} className="text-gold" /> {t("TDS / AIT on supplier payments")}</span>} pad={false} className="lg:col-span-2">
+        <Card title={<span className="flex items-center gap-2">{t("TDS / AIT on supplier payments")}</span>} pad={false} className="lg:col-span-2">
           <div className="grid grid-cols-3 gap-2 border-b border-line px-4 py-3 text-sm">
             <div>
               <div className="text-xs text-muted">{t("Supplier payments")}</div>
@@ -208,12 +208,9 @@ export default function CompliancePage() {
         </Card>
       </div>
 
-      <Card className="mt-5" title={<span className="flex items-center gap-2"><Leaf size={15} className="text-brand" /> {t("Mandatory Jute Packaging Act, 2010")}</span>}>
+      <Card className="mt-5" title={<span className="flex items-center gap-2">{t("Mandatory Jute Packaging Act, 2010")}</span>}>
         <div className="grid gap-4 md:grid-cols-3 md:items-center">
           <div className="flex items-center gap-3">
-            <span className={juteOk ? "rounded-full bg-ok-soft p-2.5 text-ok" : "rounded-full bg-warn-soft p-2.5 text-warn"}>
-              <BadgeCheck size={22} />
-            </span>
             <div>
               <Badge tone={juteOk ? "ok" : "warn"}>{juteOk ? "Compliant" : "Review needed"}</Badge>
               <div className="mt-1 text-xs text-muted">Rice must be dispatched in jute sacks</div>

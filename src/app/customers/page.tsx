@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Phone, Plus, Search, UserPlus, Users, Wallet } from "lucide-react";
+import { AlertTriangle, Search, Users, Wallet } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { Callout, Pills, n } from "@/components/commercial-ui";
 import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Progress, Select, Stat, Table, Toast, type Col } from "@/components/ui";
@@ -98,9 +98,7 @@ export default function CustomersPage() {
       key: "phone",
       header: t("Phone"),
       cell: (r) => (
-        <span className="inline-flex items-center gap-1 text-muted">
-          <Phone size={12} /> {r.c.phone}
-        </span>
+        <span className="text-muted">{r.c.phone}</span>
       ),
     },
     { key: "limit", header: t("Credit limit"), align: "right", cell: (r) => tkShort(r.c.creditLimit) },
@@ -141,7 +139,7 @@ export default function CustomersPage() {
         subtitle={t("Dealers, aratdars, retail, government and by-product buyers with credit control")}
         actions={
           <Button onClick={() => setAdding(true)}>
-            <UserPlus size={16} /> {t("Add customer")}
+            {t("Add customer")}
           </Button>
         }
       />
@@ -335,7 +333,7 @@ function AddCustomerModal({ onClose, onSaved }: { onClose: () => void; onSaved: 
         <>
           <Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button>
           <Button onClick={save} disabled={!valid}>
-            <Plus size={16} /> {t("Save")}
+            {t("Save")}
           </Button>
         </>
       }

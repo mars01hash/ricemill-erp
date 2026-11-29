@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Check, Smartphone, X } from "lucide-react";
+import { Smartphone } from "lucide-react";
 import { useState } from "react";
 import { Badge, Button, Card, PageHeader, Table, Toast } from "@/components/ui";
 import { exposure } from "@/lib/calc";
@@ -26,7 +26,7 @@ export default function ApprovalsPage() {
       <div className="grid gap-5 lg:grid-cols-5">
         <div className="space-y-3 lg:col-span-3">
           <h2 className="text-sm font-semibold text-ink">{t("Pending approvals")} ({pending.length})</h2>
-          {pending.length === 0 && <Card><div className="flex items-center gap-2 text-sm text-muted"><BadgeCheck className="text-ok" size={18} /> Nothing waiting. All clear.</div></Card>}
+          {pending.length === 0 && <Card><div className="text-sm text-muted">Nothing waiting. All clear.</div></Card>}
           {pending.map((a) => {
             const order = db.orders.find((o) => o.id === a.refId);
             const c = order ? db.customers.find((x) => x.id === order.customerId) : undefined;
@@ -52,10 +52,10 @@ export default function ApprovalsPage() {
                 )}
                 <div className="mt-3 flex gap-2">
                   <Button disabled={!canDecide} onClick={() => { db.decideApproval(a.id, true); setToast(`${a.title}: approved. Requester notified.`); }}>
-                    <Check size={15} /> {t("Approve")}
+                    {t("Approve")}
                   </Button>
                   <Button variant="secondary" disabled={!canDecide} onClick={() => { db.decideApproval(a.id, false); setToast(`${a.title}: rejected.`); }}>
-                    <X size={15} /> {t("Reject")}
+                    {t("Reject")}
                   </Button>
                   {!canDecide && <span className="self-center text-xs text-muted">Only the Owner can decide. Switch role to Owner.</span>}
                 </div>

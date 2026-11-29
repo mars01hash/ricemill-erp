@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Flame, Fuel, Package, Plus, TriangleAlert, Wrench, Zap } from "lucide-react";
+import { Clock, Flame, Fuel, Package, Wrench, Zap } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { DEMO_TODAY } from "@/lib/config";
@@ -107,7 +107,7 @@ export default function MaintenancePage() {
         subtitle={`${db.machines.length} ${t("machines")} · ${t("energy & fuel from completed batches")}`}
         actions={
           <Button variant="danger" onClick={() => setOpen(true)}>
-            <Plus size={16} /> {t("Log breakdown")}
+            {t("Log breakdown")}
           </Button>
         }
       />
@@ -178,7 +178,7 @@ export default function MaintenancePage() {
           pad={false}
           title={t("Spare parts")}
           className="xl:col-span-2"
-          actions={lowSpares.length > 0 && <Badge tone="danger"><TriangleAlert size={12} /> {lowSpares.length} {t("below min")}</Badge>}
+          actions={lowSpares.length > 0 && <Badge tone="danger">{lowSpares.length} {t("below min")}</Badge>}
         >
           <Table cols={spareCols} rows={db.spares} rowKey={(s) => s.id} />
         </Card>

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, FlaskConical, Printer, Scale, Truck, Wallet } from "lucide-react";
+import { AlertTriangle, FlaskConical, Scale, Truck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DocHeader, PrintSheet } from "@/components/shell";
 import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Select, Stat, Table, Toast } from "@/components/ui";
@@ -45,7 +45,7 @@ export default function GatePage() {
         subtitle="Gate entry → weighment → moisture test → price & godown → supplier payment. Every step is time-stamped and logged."
         actions={
           <Button onClick={() => setNewOpen(true)}>
-            <Truck size={16} /> {t("New gate entry")}
+            {t("New gate entry")}
           </Button>
         }
       />
@@ -79,22 +79,22 @@ export default function GatePage() {
                   <div className="mt-3 flex flex-wrap gap-2">
                     {r.status === "weighed" && (role === "qc" || role === "owner" || role === "manager" || role === "gate") && (
                       <Button size="sm" onClick={() => setQcFor(r.id)}>
-                        <FlaskConical size={14} /> Record moisture
+                        Record moisture
                       </Button>
                     )}
                     {r.status === "qc_done" && (
                       <Button size="sm" onClick={() => setAcceptFor(r.id)}>
-                        <CheckCircle2 size={14} /> Price & accept
+                        Price & accept
                       </Button>
                     )}
                     {r.status === "accepted" && (role === "owner" || role === "accountant" || role === "manager") && (
                       <Button size="sm" variant="gold" onClick={() => setPayFor(r.id)}>
-                        <Wallet size={14} /> Pay supplier
+                        Pay supplier
                       </Button>
                     )}
                     {r.status !== "weighed" && (
                       <Button size="sm" variant="secondary" onClick={() => setSlipFor(r.id)}>
-                        <Printer size={14} /> Slip
+                        Slip
                       </Button>
                     )}
                   </div>
@@ -236,7 +236,7 @@ function WeightBox({ label, val, busy, onCapture, onChange, hint }: { label: str
       <div className="flex items-center gap-2">
         <div className="num flex-1 rounded-md bg-[#0b1a10] px-3 py-2 font-mono text-2xl tracking-wider text-[#4ade80]">{val != null ? String(val).padStart(6, "0") : "------"} <span className="text-sm">kg</span></div>
         <Button variant="gold" onClick={onCapture} disabled={busy}>
-          <Scale size={16} /> {busy ? "Reading…" : "Capture weight"}
+          {busy ? "Reading…" : "Capture weight"}
         </Button>
       </div>
       <div className="mt-2 flex items-center gap-2">

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, MessageSquareText, Minus, Send } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 import { Fragment, useCallback, useMemo, useState } from "react";
 import { dailyStats, stockByItem } from "@/lib/calc";
 import { BRAND, DEMO_TODAY, KG_PER_MAUND } from "@/lib/config";
@@ -364,7 +364,7 @@ function Settings({ onToast }: { onToast: (m: string) => void }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-sm font-medium text-ink">
-              <MessageSquareText size={16} className="text-brand" /> {t("Daily summary SMS at 9:00 pm")}
+              {t("Daily summary SMS at 9:00 pm")}
             </div>
             <div className="mt-1 text-xs text-muted">
               {t("Sent to owner")} ({OWNER_PHONE}): {t("paddy in, milled, yield, sales, collections, cash and pending approvals")}
@@ -391,7 +391,7 @@ function Settings({ onToast }: { onToast: (m: string) => void }) {
               onToast("Daily summary sent to owner");
             }}
           >
-            <Send size={15} /> {t("Send now")}
+            {t("Send now")}
           </Button>
         </div>
         {preview && (

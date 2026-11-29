@@ -11,19 +11,10 @@ const calloutCls: Record<CalloutTone, string> = {
   warn: "border-warn/30 bg-warn-soft",
   danger: "border-danger/30 bg-danger-soft",
 };
-const iconCls: Record<CalloutTone, string> = {
-  brand: "text-brand",
-  gold: "text-gold",
-  info: "text-info",
-  warn: "text-warn",
-  danger: "text-danger",
-};
-
 /** Highlighted info panel used across commercial screens. */
-export function Callout({ tone = "brand", icon, title, children, className }: { tone?: CalloutTone; icon?: ReactNode; title: ReactNode; children: ReactNode; className?: string }) {
+export function Callout({ tone = "brand", title, children, className }: { tone?: CalloutTone; icon?: ReactNode; title: ReactNode; children: ReactNode; className?: string }) {
   return (
     <div className={cn("flex gap-3 rounded-xl border p-4", calloutCls[tone], className)}>
-      {icon && <div className={cn("mt-0.5 shrink-0", iconCls[tone])}>{icon}</div>}
       <div className="min-w-0 text-sm">
         <div className="font-semibold text-ink">{title}</div>
         <div className="mt-1 text-ink/80">{children}</div>

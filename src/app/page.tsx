@@ -1,23 +1,6 @@
 "use client";
 
-import {
-  AlertOctagon,
-  AlertTriangle,
-  ArrowRight,
-  Banknote,
-  BadgeCheck,
-  Boxes,
-  Factory,
-  HandCoins,
-  Info,
-  Landmark,
-  ReceiptText,
-  Scale,
-  ShieldAlert,
-  ShoppingCart,
-  Sparkles,
-  Wheat,
-} from "lucide-react";
+import { AlertOctagon, AlertTriangle, ArrowRight, Banknote, BadgeCheck, Boxes, Factory, Info, Scale, ShoppingCart, Wheat } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -126,10 +109,10 @@ function OwnerDashboard() {
         actions={
           <>
             <Link prefetch={false} href="/gate/" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-card px-3.5 text-[13.5px] font-medium text-ink shadow-xs transition hover:bg-card-2">
-              <Scale size={16} /> {t("New gate entry")}
+              {t("New gate entry")}
             </Link>
             <Link prefetch={false} href="/margin/" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3.5 text-[13.5px] font-medium text-brand-ink shadow-xs transition hover:bg-brand-2">
-              <Sparkles size={16} /> {B("Should I buy paddy today?", "আজ কি ধান কিনব?")}
+              {B("Should I buy paddy today?", "আজ কি ধান কিনব?")}
             </Link>
           </>
         }
@@ -147,10 +130,10 @@ function OwnerDashboard() {
           <span className="text-[12.5px] text-[#a3b1cc]">{B("What TB-ERP caught and controlled · November 2026", "টিবি-ইআরপি যা ধরেছে ও নিয়ন্ত্রণ করেছে · নভেম্বর ২০২৬")}</span>
         </div>
         <div className="relative grid grid-cols-2 gap-px bg-white/[0.06] lg:grid-cols-4 [&>*]:bg-[#0f1d33]">
-          <ImpactTile icon={<ShieldAlert size={17} />} label={t("Leakage flagged")} value={tkShort(d.leakMonth.reduce((a, l) => a + l.amount, 0))} sub={B(`${d.leakMonth.length} cases: yield, tare, godown`, `${d.leakMonth.length}টি ঘটনা: উৎপাদন, ওজন, গুদাম`)} href="/leakage/" />
-          <ImpactTile icon={<HandCoins size={17} />} label={t("Dues recovered")} value={tkShort(d.collectedMonth)} sub={B("Collections with SMS reminders", "এসএমএস তাগাদাসহ আদায়")} href="/collections/" />
-          <ImpactTile icon={<ReceiptText size={17} />} label={t("Cheques due this week")} value={tkShort(d.chqWeek.reduce((a, c) => a + c.amount, 0))} sub={B(`${d.chqWeek.length} post-dated cheques to deposit`, `${d.chqWeek.length}টি অগ্রিম তারিখের চেক`)} href="/cheques/" />
-          <ImpactTile icon={<Landmark size={17} />} label={t("Drawing power available")} value={tkShort(Math.max(0, d.dp.available))} sub={B(`CC used ${pct(d.dp.utilisation, 0)} of drawing power`, `সিসি ব্যবহৃত ${pct(d.dp.utilisation, 0)}`)} href="/bank/" />
+          <ImpactTile label={t("Leakage flagged")} value={tkShort(d.leakMonth.reduce((a, l) => a + l.amount, 0))} sub={B(`${d.leakMonth.length} cases: yield, tare, godown`, `${d.leakMonth.length}টি ঘটনা: উৎপাদন, ওজন, গুদাম`)} href="/leakage/" />
+          <ImpactTile label={t("Dues recovered")} value={tkShort(d.collectedMonth)} sub={B("Collections with SMS reminders", "এসএমএস তাগাদাসহ আদায়")} href="/collections/" />
+          <ImpactTile label={t("Cheques due this week")} value={tkShort(d.chqWeek.reduce((a, c) => a + c.amount, 0))} sub={B(`${d.chqWeek.length} post-dated cheques to deposit`, `${d.chqWeek.length}টি অগ্রিম তারিখের চেক`)} href="/cheques/" />
+          <ImpactTile label={t("Drawing power available")} value={tkShort(Math.max(0, d.dp.available))} sub={B(`CC used ${pct(d.dp.utilisation, 0)} of drawing power`, `সিসি ব্যবহৃত ${pct(d.dp.utilisation, 0)}`)} href="/bank/" />
         </div>
       </section>
 
@@ -339,13 +322,10 @@ function OwnerDashboard() {
   );
 }
 
-function ImpactTile({ icon, label, value, sub, href }: { icon: React.ReactNode; label: string; value: string; sub: string; href: string }) {
+function ImpactTile({ label, value, sub, href }: { label: string; value: string; sub: string; href: string }) {
   return (
     <Link prefetch={false} href={href} className="group block px-6 py-5 transition hover:bg-[#16264a]">
-      <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#a3b1cc]">
-        <span className="text-[#8fb0ff]">{icon}</span>
-        {label}
-      </div>
+      <div className="text-[12.5px] font-medium text-[#a3b1cc]">{label}</div>
       <div className="num mt-2 text-[28px] font-semibold leading-none tracking-tight text-white">{value}</div>
       <div className="mt-2 flex items-center gap-1 text-[12px] text-[#a3b1cc]">
         <span className="leading-snug">{sub}</span>
@@ -436,9 +416,6 @@ function RoleHome() {
       <div className="grid gap-4 sm:grid-cols-2">
         {config.links.map((l) => (
           <Link prefetch={false} key={l.href + l.label} href={l.href} className="group flex items-center gap-4 rounded-xl border border-line bg-card p-5 shadow-xs transition hover:border-brand/40 hover:shadow-sm">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-soft text-brand">
-              <l.icon size={20} />
-            </span>
             <span className="flex-1">
               <span className="block text-[14.5px] font-semibold text-ink">{l.label}</span>
               <span className="block text-[12.5px] text-muted">{l.desc}</span>

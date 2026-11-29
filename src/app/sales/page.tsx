@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, Plus, Printer, ShieldAlert, ShoppingCart, Trash2, Truck, Wallet } from "lucide-react";
+import { Plus, Printer, ShieldAlert, ShoppingCart, Trash2, Truck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DocHeader, PrintSheet } from "@/components/shell";
 import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Progress, Select, Stat, Table, Tabs, Toast } from "@/components/ui";
@@ -91,17 +91,17 @@ export default function SalesPage() {
                 <div className="flex gap-1.5">
                   {o.status === "confirmed" && (role === "godown" || role === "owner" || role === "manager" || role === "sales") && (
                     <Button size="sm" onClick={() => { db.deliverOrder(o.id, "T1"); setDoc({ id: o.id, kind: "challan" }); setToast("Delivery challan issued, stock reduced, trip logged."); }}>
-                      <Truck size={13} /> Deliver
+                      Deliver
                     </Button>
                   )}
                   {o.status === "delivered" && (role === "accountant" || role === "owner" || role === "sales") && (
                     <Button size="sm" variant="gold" onClick={() => { db.invoiceOrder(o.id); setDoc({ id: o.id, kind: "invoice" }); setToast("Mushak 6.3 invoice issued. Receivable updated."); }}>
-                      <FileText size={13} /> Invoice
+                      Invoice
                     </Button>
                   )}
                   {o.status === "invoiced" && o.paid < o.total && (
                     <Button size="sm" variant="secondary" onClick={() => setPayFor(o.customerId)}>
-                      <Wallet size={13} /> Collect
+                      Collect
                     </Button>
                   )}
                   {o.challanNo && (

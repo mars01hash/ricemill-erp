@@ -44,7 +44,6 @@ export default function LeakagePage() {
     return { wbNet, deductions, accepted, intoGodown, issued, milled, expected, actual, intoRice, dispatched, sold };
   }, [db]);
 
-  const icon = (k: LeakItem["kind"]) => (k === "yield" ? <Factory size={15} /> : k === "tare" ? <Scale size={15} /> : <Warehouse size={15} />);
 
   return (
     <div>
@@ -61,7 +60,6 @@ export default function LeakagePage() {
           <div className="space-y-3 xl:col-span-2">
             {items.map((i) => (
               <div key={i.ref + i.kind} className="flex gap-3 rounded-xl border border-line bg-card p-4">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-danger-soft text-danger">{icon(i.kind)}</div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-ink">{i.title}</span>

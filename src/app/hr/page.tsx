@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, Factory, HardHat, Printer, Users, Wallet } from "lucide-react";
+import { CalendarCheck, Factory, HardHat, Users, Wallet } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { DEMO_TODAY, KG_PER_MAUND } from "@/lib/config";
 import { useT } from "@/lib/i18n";
@@ -146,7 +146,7 @@ export default function HrPage() {
       align: "right",
       cell: (r) => (
         <Button size="sm" variant="secondary" onClick={() => setSlip(r)}>
-          <Printer size={13} /> {t("Payslip")}
+          {t("Payslip")}
         </Button>
       ),
     },
@@ -159,7 +159,7 @@ export default function HrPage() {
         subtitle={`${employees.length} ${t("people on roll")} · ${t("Payroll period")} ${monthLabel(MONTH)} (${DAYS_SO_FAR} ${t("days to date")})`}
         actions={
           <Button onClick={openHazira}>
-            <CalendarCheck size={16} /> {t("Mark today's hazira")}
+            {t("Mark today's hazira")}
           </Button>
         }
       />
