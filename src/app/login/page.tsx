@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Logo, TechBeezLogo } from "@/components/logo";
+import { TechBeezLogo } from "@/components/logo";
 import { Button, Field, Input, Select } from "@/components/ui";
 import { BRAND, DEMO_TODAY } from "@/lib/config";
 import { ROLES } from "@/lib/nav";
@@ -51,9 +51,6 @@ export default function LoginPage() {
           <TechBeezLogo onDark size="lg" />
 
           <div className="max-w-lg">
-            <div className="mb-5 inline-flex rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
-              <Logo onDark sub="Rice Mill ERP" />
-            </div>
             <h1 className="text-[34px] font-semibold leading-[1.15] tracking-tight xl:text-[40px]">
               {B("Run the whole mill from one screen.", "পুরো মিল এক স্ক্রিনে চালান।")}
             </h1>
