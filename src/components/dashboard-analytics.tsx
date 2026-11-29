@@ -12,7 +12,7 @@ import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, LineChart, Ref
 import { ChartTooltip, Legend, SERIES, axisProps, barProps, gridProps, lineProps } from "@/components/charts";
 import { Card, Progress } from "@/components/ui";
 import { adjustedPL } from "@/components/finance-common";
-import { ageing, batchEconomics, drawingPower, monthly } from "@/lib/calc";
+import { ageing, batchEconomics, drawingPower, leakageItems, monthly } from "@/lib/calc";
 import { BRAND, DEMO_TODAY, KG_PER_MAUND } from "@/lib/config";
 import type { DbState } from "@/lib/seed";
 import type { DailyStat } from "@/lib/types";
@@ -430,5 +430,188 @@ export function AgeingCard({ db }: { db: DbState }) {
         ))}
       </ul>
     </Card>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Impact panel (hero)                                                 */
+/* ------------------------------------------------------------------ */
+const ON_DARK = ["#8fb0ff", "#5b8cff", "#c5d0e4"]; // light blues readable on navy
+
+function GlassTile({ href, label, value, sub, children }: { href: string; label: string; value: string; sub: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <Link
+      prefetch={false}
+      href={href}
+      className="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.09] sm:p-5"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[12.5px] font-medium text-[#b4c2dc]">{label}</span>
+        <span className="text-[11.5px] font-medium text-[#8fb0ff] opacity-0 transition group-hover:opacity-100">Open →</span>
+      </div>
+      <div className="num mt-2 text-[28px] font-semibold leading-none tracking-tight text-white sm:text-[30px]">{value}</div>
+      <div className="mt-1.5 text-[12px] leading-snug text-[#a3b1cc]">{sub}</div>
+      <div className="mt-auto pt-4">{children}</div>
+    </Link>
+  );
+}
+
+function MiniSpark({ data }: { data: number[] }) {
+  if (data.length < 2) return <div className="h-10" />;
+  const w = 200,
+    h = 40,
+    p = 2;
+  const max = Math.max(...data, 1);
+  const x = (i: number) => p + (i / (data.length - 1)) * (w - 2 * p);
+  const y = (v: number) => h - p - (v / max) * (h - 2 * p);
+  const d = data.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="h-10 w-full" aria-hidden>
+      <defs>
+        <linearGradient id="impact-spark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8fb0ff" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#8fb0ff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${d} L${x(data.length - 1)} ${h} L${x(0)} ${h} Z`} fill="url(#impact-spark)" />
+      <path d={d} fill="none" stroke="#8fb0ff" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+function Gauge({ value }: { value: number }) {
+  const v = Math.max(0, Math.min(100, value));
+  const r = 34,
+    cx = 42,
+    cy = 40;
+  const end = () => {
+    const a = Math.PI * (1 - v / 100);
+    return `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy - r * Math.sin(a)).toFixed(2)}`;
+  };
+  const color = v > 92 ? "#f5a742" : v > 80 ? "#ffd27a" : "#8fb0ff";
+  return (
+    <svg viewBox="0 0 84 46" className="h-[46px] w-[84px]" role="img" aria-label={`${v.toFixed(0)}% of drawing power used`}>
+      <path d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="8" strokeLinecap="round" />
+      <path d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${end()}`} fill="none" stroke={color} strokeWidth="8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function ImpactPanel({ db, stats, image, lang }: { db: DbState; stats: Stats; image: string; lang: "en" | "bn" }) {
+  const B = (en: string, bn: string) => (lang === "bn" ? bn : en);
+  const m = useMemo(() => {
+    const leaks = leakageItems(db).filter((l) => l.date >= monthStart);
+    const byKind = (["yield", "tare", "count"] as const).map((k) => leaks.filter((l) => l.kind === k).reduce((a, l) => a + l.amount, 0));
+    const leakTotal = byKind.reduce((a, b) => a + b, 0);
+    const monthDays = stats.filter((s) => s.date >= monthStart);
+    const collected = monthDays.reduce((a, s) => a + s.collections, 0);
+    const dayOfMonth = Number(DEMO_TODAY.slice(8, 10));
+    const prevStart = addDays(monthStart, -1).slice(0, 8) + "01";
+    const prevSame = stats.filter((s) => s.date >= prevStart && s.date < monthStart && Number(s.date.slice(8, 10)) <= dayOfMonth).reduce((a, s) => a + s.collections, 0);
+    const weekEnd = addDays(DEMO_TODAY, 7);
+    const cheques = db.cheques
+      .filter((c) => c.kind === "received" && c.dueDate >= DEMO_TODAY && c.dueDate <= weekEnd && c.status !== "bounced")
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const dp = drawingPower(db);
+    return { leaks, byKind, leakTotal, collected, prevSame, spark: monthDays.map((s) => s.collections), cheques, dp };
+  }, [db, stats]);
+  const delta = m.prevSame ? ((m.collected - m.prevSame) / m.prevSame) * 100 : 0;
+  const kinds = [B("Yield", "উৎপাদন"), B("Weighbridge", "ওজন"), B("Godown", "গুদাম")];
+  const day = Number(DEMO_TODAY.slice(8, 10));
+  const monthName = new Date(DEMO_TODAY + "T00:00:00Z").toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const prevMonthName = new Date(addDays(monthStart, -1) + "T00:00:00Z").toLocaleString("en-US", { month: "long", timeZone: "UTC" });
+
+  return (
+    <section className="relative overflow-hidden rounded-2xl border border-[#22345a] bg-[#0f1d33] text-white shadow-lg">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={image} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0f1d33]/95 via-[#13265a]/85 to-[#0f1d33]/90" />
+      <div className="pointer-events-none absolute -left-20 -top-28 h-80 w-80 rounded-full bg-[#4f5ef0]/30 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-36 right-10 h-80 w-80 rounded-full bg-[#2f6bf5]/25 blur-3xl" />
+
+      <div className="relative flex flex-col gap-3 px-5 pb-4 pt-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <span className="rounded-md bg-gradient-to-r from-[#4f5ef0] to-[#2f6bf5] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-white shadow-[0_0_0_1px_rgba(255,255,255,0.12)]">
+              {B("Impact", "প্রভাব")}
+            </span>
+            <span className="flex items-center gap-1.5 text-[11.5px] text-[#a3b1cc]">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#4ade80] opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4ade80]" />
+              </span>
+              {B("Live", "লাইভ")}
+            </span>
+          </div>
+          <h2 className="mt-2 text-[19px] font-semibold tracking-tight sm:text-[21px]">{B("What TB-ERP caught and controlled this month", "এই মাসে টিবি-ইআরপি যা ধরেছে ও নিয়ন্ত্রণ করেছে")}</h2>
+        </div>
+        <span className="w-fit rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[12px] text-[#c5d0e4]">
+          {monthName} · {B(`day ${day}`, `${day} তারিখ`)}
+        </span>
+      </div>
+
+      <div className="relative grid gap-3 px-5 pb-5 sm:grid-cols-2 sm:px-6 sm:pb-6 xl:grid-cols-4">
+        <GlassTile href="/leakage/" label={B("Leakage flagged", "অপচয় শনাক্ত")} value={tkShort(m.leakTotal)} sub={B(`${m.leaks.length} cases, each traced to a shift and batch`, `${m.leaks.length}টি ঘটনা, শিফট ও ব্যাচসহ শনাক্ত`)}>
+          <div className="flex h-2 w-full gap-[2px] overflow-hidden rounded-full bg-white/10">
+            {m.byKind.map((v, i) => (v > 0 ? <div key={i} style={{ width: `${(v / Math.max(1, m.leakTotal)) * 100}%`, background: ON_DARK[i] }} /> : null))}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#b4c2dc]">
+            {m.byKind.map((v, i) => (
+              <span key={i} className="inline-flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full" style={{ background: ON_DARK[i] }} />
+                {kinds[i]} <span className="num text-white">{tkShort(v)}</span>
+              </span>
+            ))}
+          </div>
+        </GlassTile>
+
+        <GlassTile
+          href="/collections/"
+          label={B("Dues recovered", "আদায়কৃত পাওনা")}
+          value={tkShort(m.collected)}
+          sub={
+            <span className="inline-flex flex-wrap items-center gap-1.5">
+              <span className={cn("rounded px-1.5 py-px text-[11px] font-semibold", delta >= 0 ? "bg-[#4ade80]/15 text-[#86efac]" : "bg-[#f87171]/15 text-[#fca5a5]")}>
+                {delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toFixed(1)}%
+              </span>
+              {B(`vs ${prevMonthName}, same days`, `${prevMonthName}-এর একই সময়ের তুলনায়`)}
+            </span>
+          }
+        >
+          <MiniSpark data={m.spark} />
+        </GlassTile>
+
+        <GlassTile
+          href="/cheques/"
+          label={B("Cheques due this week", "এই সপ্তাহে চেক")}
+          value={tkShort(m.cheques.reduce((a, c) => a + c.amount, 0))}
+          sub={B(`${m.cheques.length} post-dated cheque${m.cheques.length === 1 ? "" : "s"} to deposit`, `${m.cheques.length}টি অগ্রিম তারিখের চেক জমা দিতে হবে`)}
+        >
+          <div className="flex flex-wrap gap-1.5">
+            {m.cheques.slice(0, 3).map((c) => (
+              <span key={c.id} className="num rounded-md border border-white/[0.12] bg-white/[0.07] px-2 py-1 text-[11.5px] text-[#dbe4f3]">
+                <span className="text-[#8fb0ff]">{fmtDay(c.dueDate)}</span> · {tkShort(c.amount)}
+              </span>
+            ))}
+            {m.cheques.length === 0 && <span className="text-[11.5px] text-[#a3b1cc]">{B("Nothing due this week", "এই সপ্তাহে কোনো চেক নেই")}</span>}
+          </div>
+        </GlassTile>
+
+        <GlassTile
+          href="/bank/"
+          label={B("Drawing power available", "উত্তোলনযোগ্য সীমা")}
+          value={tkShort(Math.max(0, m.dp.available))}
+          sub={B(`headroom on ${tkShort(Math.min(m.dp.dp, db.loan.ccLimit))} drawing power`, `${tkShort(Math.min(m.dp.dp, db.loan.ccLimit))} সীমার মধ্যে অবশিষ্ট`)}
+        >
+          <div className="flex items-end gap-3">
+            <Gauge value={m.dp.utilisation} />
+            <div className="pb-0.5 leading-tight">
+              <div className="num text-[15px] font-semibold text-white">{pct(m.dp.utilisation, 0)}</div>
+              <div className="text-[11px] text-[#a3b1cc]">{B("of CC limit in use", "সিসি সীমা ব্যবহৃত")}</div>
+            </div>
+          </div>
+        </GlassTile>
+      </div>
+    </section>
   );
 }
