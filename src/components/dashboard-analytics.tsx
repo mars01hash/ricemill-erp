@@ -10,7 +10,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartTooltip, Legend, SERIES, axisProps, barProps, gridProps, lineProps } from "@/components/charts";
-import { Card, Progress } from "@/components/ui";
+import { Card } from "@/components/ui";
 import { adjustedPL } from "@/components/finance-common";
 import { ageing, batchEconomics, drawingPower, leakageItems, monthly } from "@/lib/calc";
 import { BRAND, DEMO_TODAY, KG_PER_MAUND } from "@/lib/config";
@@ -59,18 +59,38 @@ export function HealthStrip({ db, stats }: { db: DbState; stats: Stats }) {
     { label: "CC limit in use", value: pct(h.cc, 0), meter: h.cc, tone: h.cc <= 80 ? "ok" : h.cc <= 92 ? "warn" : "danger", note: "Of drawing power" },
   ];
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line shadow-xs md:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5 xl:gap-4">
       {tiles.map((t, i) => (
-        <div key={t.label} className={cn("bg-card px-4 py-4", i === tiles.length - 1 && "col-span-2 md:col-span-1")}>
-          <div className="text-[12px] font-medium text-muted">{t.label}</div>
-          <div className="num mt-1 text-[20px] font-semibold tracking-tight text-ink">{t.value}</div>
-          <div className="mt-2.5">
-            <Progress value={t.meter} tone={t.tone} />
+        <div
+          key={t.label}
+          className={cn(
+            "group flex items-center gap-3.5 rounded-2xl border border-line/80 bg-card p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover",
+            i === tiles.length - 1 && "col-span-2 md:col-span-1",
+          )}
+        >
+          <Ring value={t.meter} tone={t.tone} />
+          <div className="min-w-0">
+            <div className="truncate text-[12px] font-medium text-muted">{t.label}</div>
+            <div className="num mt-0.5 text-[19px] font-semibold leading-tight tracking-tight text-ink">{t.value}</div>
+            <div className="mt-0.5 truncate text-[11.5px] text-muted">{t.note}</div>
           </div>
-          <div className="mt-1.5 text-[11.5px] text-muted">{t.note}</div>
         </div>
       ))}
     </div>
+  );
+}
+
+function Ring({ value, tone }: { value: number; tone: "ok" | "warn" | "danger" | "brand" }) {
+  const v = Math.max(0, Math.min(100, value));
+  const r = 19,
+    c = 2 * Math.PI * r;
+  const color = { ok: "var(--ok)", warn: "var(--warn)", danger: "var(--danger)", brand: "var(--brand)" }[tone];
+  const track = { ok: "var(--ok-soft)", warn: "var(--warn-soft)", danger: "var(--danger-soft)", brand: "var(--brand-soft)" }[tone];
+  return (
+    <svg viewBox="0 0 48 48" className="h-12 w-12 shrink-0 -rotate-90" aria-hidden>
+      <circle cx="24" cy="24" r={r} fill="none" stroke={track} strokeWidth="5" />
+      <circle cx="24" cy="24" r={r} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(v / 100) * c} ${c}`} />
+    </svg>
   );
 }
 

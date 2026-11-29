@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDownRight, ArrowUpRight, ChevronRight, Inbox, X } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import { cn } from "@/lib/util";
 
 /* ------------------------------------------------------------------ */
@@ -33,18 +33,24 @@ export function PageHeader({ title, subtitle, actions, crumbs }: { title: string
 /* Card                                                                */
 /* ------------------------------------------------------------------ */
 export function Card({ title, subtitle, actions, children, className, pad = true }: { title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) {
+  const hasHeader = !!(title || actions);
   return (
-    <section className={cn("min-w-0 overflow-hidden rounded-xl border border-line bg-card shadow-xs", className)}>
-      {(title || actions) && (
-        <header className="flex min-h-[52px] items-center justify-between gap-3 border-b border-line px-5 py-3">
+    <section className={cn("min-w-0 overflow-hidden rounded-2xl border border-line/80 bg-card shadow-card transition-shadow duration-200 hover:shadow-card-hover", className)}>
+      {hasHeader && (
+        <header className={cn("flex items-start justify-between gap-3 px-5 pt-4", pad ? "pb-1" : "border-b border-line pb-3.5")}>
           <div className="min-w-0">
-            <h2 className="truncate text-[14px] font-semibold text-ink">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-xs leading-snug text-muted">{subtitle}</p>}
+            {title && (
+              <h2 className="flex items-center gap-2 text-[14.5px] font-semibold tracking-tight text-ink">
+                <span aria-hidden className="h-3.5 w-1 shrink-0 rounded-full bg-gradient-to-b from-indigo to-brand" />
+                <span className="truncate">{title}</span>
+              </h2>
+            )}
+            {subtitle && <p className="mt-1 pl-3 text-xs leading-snug text-muted">{subtitle}</p>}
           </div>
-          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+          {actions && <div className="flex shrink-0 items-center gap-2 pt-0.5">{actions}</div>}
         </header>
       )}
-      <div className={pad ? "p-5" : ""}>{children}</div>
+      <div className={pad ? (hasHeader ? "px-5 pb-5 pt-3" : "p-5") : ""}>{children}</div>
     </section>
   );
 }
@@ -83,23 +89,28 @@ export function Badge({ tone = "neutral", children, className, dot = true }: { t
 /* ------------------------------------------------------------------ */
 /* Sparkline (12-ish points, de-emphasis line, last point accented)    */
 /* ------------------------------------------------------------------ */
-export function Sparkline({ data, className }: { data: number[]; className?: string }) {
+export function Sparkline({ data, className, full = false }: { data: number[]; className?: string; full?: boolean }) {
+  const gid = useId().replace(/:/g, "");
   if (data.length < 2) return null;
-  const w = 96,
-    h = 28,
+  const w = full ? 240 : 96,
+    h = full ? 44 : 28,
     p = 3;
   const min = Math.min(...data),
     max = Math.max(...data);
   const span = max - min || 1;
   const x = (i: number) => p + (i / (data.length - 1)) * (w - 2 * p);
-  const y = (v: number) => h - p - ((v - min) / span) * (h - 2 * p);
+  const y = (v: number) => h - p - ((v - min) / span) * (h - 2 * p - (full ? 6 : 0));
   const d = data.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
-  const last = data.at(-1)!;
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className={cn("h-7 w-24", className)} aria-hidden>
-      <path d={`${d} L${x(data.length - 1)} ${h} L${x(0)} ${h} Z`} fill="var(--series-1)" opacity="0.08" />
-      <path d={d} fill="none" stroke="var(--axis)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={x(data.length - 1)} cy={y(last)} r="3" fill="var(--series-1)" stroke="var(--card)" strokeWidth="1.5" />
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio={full ? "none" : undefined} className={cn(full ? "block h-11 w-full" : "h-7 w-24", className)} aria-hidden>
+      <defs>
+        <linearGradient id={`spark-${gid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--series-1)" stopOpacity={full ? 0.22 : 0.14} />
+          <stop offset="1" stopColor="var(--series-1)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${d} L${x(data.length - 1)} ${h} L${x(0)} ${h} Z`} fill={`url(#spark-${gid})`} />
+      <path d={d} fill="none" stroke="var(--series-1)" strokeOpacity={full ? 0.85 : 0.7} strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -123,18 +134,15 @@ export function Delta({ value, goodWhenUp = true, suffix = "%", label }: { value
 
 export function Stat({ label, value, sub, delta, spark }: { label: string; value: ReactNode; sub?: ReactNode; tone?: Tone; icon?: ReactNode; delta?: ReactNode; spark?: number[] }) {
   return (
-    <div className="flex min-w-0 flex-col rounded-xl border border-line bg-card p-4 shadow-xs sm:p-5">
-      <div className="flex items-start justify-between gap-2">
+    <div className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line/80 bg-card shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover">
+      <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-brand/[0.07] blur-2xl transition duration-300 group-hover:bg-brand/[0.12]" />
+      <div className="relative flex flex-1 flex-col p-4 sm:p-5">
         <span className="text-[12.5px] font-medium text-muted">{label}</span>
+        <div className="num mt-2 text-[28px] font-semibold leading-none tracking-tight text-ink">{value}</div>
+        {delta && <div className="mt-2.5">{delta}</div>}
+        {sub && <div className="mt-2 text-xs leading-snug text-muted">{sub}</div>}
       </div>
-      <div className="num mt-1.5 text-[26px] font-semibold leading-none tracking-tight text-ink">{value}</div>
-      {(delta || spark) && (
-        <div className="mt-3 flex items-end justify-between gap-2">
-          <div className="min-w-0">{delta}</div>
-          {spark && <Sparkline data={spark} />}
-        </div>
-      )}
-      {sub && <div className="mt-2 text-xs leading-snug text-muted">{sub}</div>}
+      {spark && <Sparkline data={spark} full className="relative mt-auto" />}
     </div>
   );
 }

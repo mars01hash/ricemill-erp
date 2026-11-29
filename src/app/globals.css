@@ -77,6 +77,8 @@
   --shadow-xs: 0 1px 2px rgba(15, 29, 51, 0.05);
   --shadow-sm: 0 1px 3px rgba(15, 29, 51, 0.07), 0 1px 2px rgba(15, 29, 51, 0.04);
   --shadow-lg: 0 16px 40px -12px rgba(15, 29, 51, 0.25), 0 4px 12px -4px rgba(15, 29, 51, 0.08);
+  --shadow-card: 0 1px 2px rgba(15, 29, 51, 0.04), 0 8px 24px -16px rgba(15, 29, 51, 0.16);
+  --shadow-card-hover: 0 2px 4px rgba(15, 29, 51, 0.05), 0 18px 40px -18px rgba(15, 29, 51, 0.26);
 }
 
 [data-theme="dark"] {
@@ -135,6 +137,8 @@
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 20px 48px -12px rgba(0, 0, 0, 0.6);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -16px rgba(0, 0, 0, 0.6);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.4), 0 20px 44px -18px rgba(0, 0, 0, 0.75);
 }
 
 @theme inline {
@@ -172,6 +176,8 @@
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
   --shadow-lg: var(--shadow-lg);
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
 }
 
 html,
