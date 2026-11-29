@@ -127,24 +127,9 @@ export default function GovernmentPage() {
         })}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <Card title={t("Government customers")} pad={false}>
-          <Table cols={custCols} rows={govCustomers} rowKey={(c) => c.id} empty={t("No government customers")} />
-        </Card>
-        <Card title={<span className="flex items-center gap-2">{t("Documents needed per delivery")}</span>}>
-          <ol className="space-y-3">
-            {DOCS.map((d, i) => (
-              <li key={d.id} className="flex gap-3">
-                <span className="num grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand">{i + 1}</span>
-                <div>
-                  <div className="text-sm font-medium text-ink">{t(d.label)}</div>
-                  <div className="text-xs text-muted">{t(d.hint)}</div>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Card>
-      </div>
+      <Card title={t("Government customers")} pad={false}>
+        <Table cols={custCols} rows={govCustomers} rowKey={(c) => c.id} empty={t("No government customers")} />
+      </Card>
 
       {deliver && (
         <DeliveryModal
