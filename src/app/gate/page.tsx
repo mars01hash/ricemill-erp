@@ -119,7 +119,6 @@ export default function GatePage() {
         <Table
           rows={recent}
           rowKey={(r) => r.id}
-          maxRows={60}
           onRowClick={(r) => r.status !== "weighed" && setSlipFor(r.id)}
           cols={[
             { key: "id", header: "Slip", cell: (r) => <span className="font-medium">{r.id}</span> },

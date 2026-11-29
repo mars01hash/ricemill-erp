@@ -181,7 +181,6 @@ export default function InventoryPage() {
           <Table
             rows={lots}
             rowKey={(r) => r.l.id}
-            maxRows={60}
             cols={[
               { key: "id", header: "Lot", cell: (r) => <span className="font-medium">{r.l.id}</span> },
               { key: "v", header: "Variety", cell: (r) => db.varieties.find((v) => v.id === r.l.varietyId)?.name },
@@ -203,7 +202,6 @@ export default function InventoryPage() {
           <Table
             rows={db.moves.slice().reverse()}
             rowKey={(m) => m.id}
-            maxRows={80}
             cols={[
               { key: "d", header: "Date", cell: (m) => fmtDate(m.date) },
               { key: "g", header: "Godown", cell: (m) => m.godownId },

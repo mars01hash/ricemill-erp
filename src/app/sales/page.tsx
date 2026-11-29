@@ -87,7 +87,6 @@ export default function SalesPage() {
         <Table
           rows={rows}
           rowKey={(o) => o.id}
-          maxRows={60}
           cols={[
             { key: "id", header: "Order", cell: (o) => <div><div className="font-medium">{o.id}</div><div className="text-xs text-muted">{fmtDate(o.date)}</div></div> },
             { key: "c", header: "Customer / items", cell: (o) => <div className="max-w-[190px]"><div className="truncate">{cust(o.customerId)?.name}</div><div className="truncate text-xs text-muted">{o.lines.map((l) => itemLabel(l.item, db.varieties)).join(", ")}</div></div> },

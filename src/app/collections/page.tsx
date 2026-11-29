@@ -178,7 +178,6 @@ export default function CollectionsPage() {
         <Table
           rows={collections}
           rowKey={(p) => p.id}
-          maxRows={15}
           cols={[
             { key: "d", header: t("Date"), cell: (p) => fmtDate(p.date) },
             { key: "i", header: t("Receipt no"), cell: (p) => <span className="font-mono text-xs">{p.id}</span> },

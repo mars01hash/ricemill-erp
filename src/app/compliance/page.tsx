@@ -201,7 +201,7 @@ export default function CompliancePage() {
               <div className="num font-semibold text-gold">{tk(tax.tdsTotal)}</div>
             </div>
           </div>
-          <Table cols={tdsCols} rows={tax.tdsRows} rowKey={(r) => r.id} maxRows={8} />
+          <Table cols={tdsCols} rows={tax.tdsRows} rowKey={(r) => r.id} />
           <div className="border-t border-line px-4 py-2 text-xs text-muted">
             Illustrative: 1.5% deducted at source where a supplier is paid more than ৳5,00,000 in the month. Deposit via A-Challan by the 15th.
           </div>

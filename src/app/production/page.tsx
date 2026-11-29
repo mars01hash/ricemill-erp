@@ -120,7 +120,6 @@ export default function ProductionPage() {
         <Table
           rows={list}
           rowKey={(b) => b.id}
-          maxRows={50}
           onRowClick={(b) => setDetail(b.id)}
           cols={[
             { key: "id", header: "Batch", cell: (b) => <span className="font-medium">{b.id}</span> },

@@ -2,7 +2,7 @@
 
 import { AlertOctagon, ArrowDownLeft, ArrowUpRight, Clock } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import { Badge, Button, Card, PageHeader, Stat, Tabs, Toast } from "@/components/ui";
+import { Badge, Button, Card, PageHeader, Pagination, Stat, Tabs, Toast, usePagination } from "@/components/ui";
 import { DEMO_TODAY } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 import { useDb } from "@/lib/store";
@@ -61,6 +61,7 @@ export default function ChequesPage() {
         .sort((a, b) => (a.status === "bounced" ? -1 : 0) - (b.status === "bounced" ? -1 : 0) || b.dueDate.localeCompare(a.dueDate)),
     [cheques, tab, filter],
   );
+  const chequePager = usePagination(list);
 
   const act = (c: Cheque, s: Status) => {
     setChequeStatus(c.id, s);
@@ -168,7 +169,7 @@ export default function ChequesPage() {
                     <td colSpan={7} className="px-3 py-8 text-center text-muted">No cheques</td>
                   </tr>
                 )}
-                {list.map((c) => {
+                {chequePager.rows.map((c) => {
                   const days = daysBetween(DEMO_TODAY, c.dueDate);
                   const bounced = c.status === "bounced";
                   return (
@@ -215,6 +216,7 @@ export default function ChequesPage() {
               </tbody>
             </table>
           </div>
+          <Pagination pager={chequePager} noun="cheques" />
           <div className="flex justify-between border-t border-line px-4 py-2.5 text-sm">
             <span className="text-muted">{list.length} cheques</span>
             <span className="num font-semibold text-ink">{tk(sum(list))}</span>

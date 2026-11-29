@@ -207,7 +207,7 @@ export default function QcPage() {
             ]}
           />
         </div>
-        <Table cols={cols} rows={filtered} rowKey={(q) => q.id} maxRows={60} empty={t("No tests match")} />
+        <Table cols={cols} rows={filtered} rowKey={(q) => q.id} empty={t("No tests match")} />
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">

@@ -212,7 +212,7 @@ export default function TransportPage() {
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search route or ref")} className="pl-9" />
           </div>
         </div>
-        <Table cols={cols} rows={shown} rowKey={(x) => x.id} maxRows={50} empty={t("No trips")} />
+        <Table cols={cols} rows={shown} rowKey={(x) => x.id} empty={t("No trips")} />
       </Card>
 
       {adding && (

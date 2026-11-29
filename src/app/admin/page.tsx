@@ -228,7 +228,7 @@ function AuditTrail() {
         />
       }
     >
-      <Table cols={cols} rows={rows} rowKey={(a) => a.id} maxRows={100} empty="No activity" />
+      <Table cols={cols} rows={rows} rowKey={(a) => a.id} empty="No activity" />
     </Card>
   );
 }
@@ -253,7 +253,7 @@ function SmsTab() {
   ];
   return (
     <Card pad={false} title={`${t("SMS Log")} (${sms.length})`} actions={<Badge tone="ok">Gateway: connected</Badge>}>
-      <Table cols={cols} rows={sms} rowKey={(m) => m.id} maxRows={100} empty="No messages yet" />
+      <Table cols={cols} rows={sms} rowKey={(m) => m.id} empty="No messages yet" />
     </Card>
   );
 }

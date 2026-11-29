@@ -282,7 +282,7 @@ function LedgerModal({ customer, onClose }: { customer: Customer; onClose: () =>
         </div>
       </div>
       <div className="mt-4 rounded-xl border border-line">
-        <Table cols={cols} rows={lines} rowKey={(l) => l.key} maxRows={60} empty={t("No transactions")} />
+        <Table cols={cols} rows={lines} rowKey={(l) => l.key} empty={t("No transactions")} />
       </div>
     </Modal>
   );

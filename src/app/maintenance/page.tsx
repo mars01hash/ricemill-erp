@@ -172,7 +172,7 @@ export default function MaintenancePage() {
 
       <div className="mt-6 grid gap-4 xl:grid-cols-5">
         <Card pad={false} title={t("Maintenance log")} className="xl:col-span-3">
-          <Table cols={logCols} rows={db.maintenance} rowKey={(l) => l.id} maxRows={15} />
+          <Table cols={logCols} rows={db.maintenance} rowKey={(l) => l.id} />
         </Card>
         <Card
           pad={false}

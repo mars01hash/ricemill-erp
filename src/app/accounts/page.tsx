@@ -337,7 +337,6 @@ function DayBook({ db }: DbProp) {
         <Table<DayBookEntry>
           rows={rows}
           rowKey={(r) => r.key}
-          maxRows={200}
           cols={[
             { key: "d", header: t("Date"), cell: (r) => <span className="whitespace-nowrap">{fmtDate(r.date)}</span> },
             { key: "v", header: t("Voucher"), cell: (r) => <span className="font-mono text-xs">{r.voucher}</span> },
@@ -405,7 +404,6 @@ function Expenses({ db }: DbProp) {
         <Table
           rows={rows}
           rowKey={(e) => e.id}
-          maxRows={120}
           cols={[
             { key: "d", header: t("Date"), cell: (e) => fmtDate(e.date) },
             { key: "i", header: t("Voucher"), cell: (e) => <span className="font-mono text-xs">{e.id}</span> },

@@ -194,7 +194,7 @@ export default function BagsPage() {
           </Card>
         </div>
         <Card pad={false} title={<span>{t("Bags out with dealers")} <span className="text-xs font-normal text-muted">· {t("estimated from last 30 days of deliveries")}</span></span>}>
-          <Table cols={dCols} rows={recent.rows} rowKey={(r) => r.id} maxRows={12} empty={t("No dealer deliveries in the last 30 days")} />
+          <Table cols={dCols} rows={recent.rows} rowKey={(r) => r.id} empty={t("No dealer deliveries in the last 30 days")} />
           <div className="border-t border-line px-4 py-2 text-xs text-muted">
             {t("Bag count = kg ÷ bag size. Returnable jute bags with dealers are apportioned by each dealer's share of recent shipments.")}
           </div>

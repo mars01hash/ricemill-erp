@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight, ChevronRight, Inbox, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Inbox, X } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { cn } from "@/lib/util";
 
@@ -206,6 +206,118 @@ export function Select({ options, ...p }: React.SelectHTMLAttributes<HTMLSelectE
 }
 
 /* ------------------------------------------------------------------ */
+/* Pagination                                                          */
+/* ------------------------------------------------------------------ */
+export const PAGE_SIZES = [10, 25, 50, 100];
+export type Pager = { page: number; pageCount: number; size: number; total: number; start: number; setPage: (n: number) => void; setSize: (n: number) => void };
+
+/** Client-side paging over an in-memory list. */
+export function usePagination<T>(rows: T[], initialSize = 10) {
+  const [size, setSizeState] = useState(initialSize);
+  const [page, setPage] = useState(1);
+  // A filter or tab that changes the row count starts again from page 1.
+  const [prevTotal, setPrevTotal] = useState(rows.length);
+  if (prevTotal !== rows.length) {
+    setPrevTotal(rows.length);
+    setPage(1);
+  }
+  const pageCount = Math.max(1, Math.ceil(rows.length / size));
+  const current = Math.min(page, pageCount);
+  const start = (current - 1) * size;
+  return {
+    page: current,
+    pageCount,
+    size,
+    total: rows.length,
+    start,
+    rows: rows.slice(start, start + size),
+    setPage: (n: number) => setPage(Math.min(Math.max(1, n), pageCount)),
+    setSize: (n: number) => {
+      setSizeState(n);
+      setPage(1);
+    },
+  };
+}
+
+function pageList(page: number, count: number): (number | "gap")[] {
+  if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1);
+  const set = new Set([1, count, page - 1, page, page + 1]);
+  if (page <= 3) [2, 3, 4].forEach((n) => set.add(n));
+  if (page >= count - 2) [count - 3, count - 2, count - 1].forEach((n) => set.add(n));
+  const nums = [...set].filter((n) => n >= 1 && n <= count).sort((a, b) => a - b);
+  const out: (number | "gap")[] = [];
+  nums.forEach((n, i) => {
+    if (i > 0 && n - nums[i - 1] > 1) out.push("gap");
+    out.push(n);
+  });
+  return out;
+}
+
+export function Pagination({ pager, noun = "records" }: { pager: Pager; noun?: string }) {
+  const { page, pageCount, size, total, start, setPage, setSize } = pager;
+  if (total <= PAGE_SIZES[0]) return null;
+  const navBtn =
+    "grid h-8 min-w-8 place-items-center rounded-lg px-2 text-[12.5px] font-semibold text-ink-2 transition hover:bg-card-3 hover:text-ink disabled:pointer-events-none disabled:opacity-35";
+  return (
+    <div className="no-print flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-t border-line bg-card-2/50 px-5 py-3 text-[12.5px] text-muted">
+      <div className="flex items-center gap-3">
+        <span className="num">
+          <span className="font-semibold text-ink">
+            {start + 1}–{Math.min(start + size, total)}
+          </span>{" "}
+          of <span className="font-semibold text-ink">{total.toLocaleString("en-IN")}</span> {noun}
+        </span>
+        <label className="hidden items-center gap-2 sm:flex">
+          <span className="h-4 w-px bg-line" />
+          Rows
+          <select
+            value={size}
+            onChange={(e) => setSize(Number(e.target.value))}
+            className="tb-select h-8 cursor-pointer appearance-none rounded-lg border border-line-strong bg-card pl-2.5 pr-8 text-[12.5px] font-semibold text-ink shadow-xs outline-none transition hover:border-brand/40 focus:border-brand focus:shadow-[0_0_0_3px_var(--brand-ring)]"
+            style={{ backgroundPosition: "right 0.5rem center", backgroundSize: "14px" }}
+          >
+            {PAGE_SIZES.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <nav aria-label="Pagination" className="flex items-center gap-0.5 rounded-xl border border-line bg-card p-1 shadow-xs">
+        <button className={navBtn} onClick={() => setPage(page - 1)} disabled={page === 1} aria-label="Previous page">
+          <ChevronLeft size={16} />
+        </button>
+        {pageList(page, pageCount).map((n, i) =>
+          n === "gap" ? (
+            <span key={`g${i}`} className="grid h-8 w-6 place-items-center text-muted">
+              …
+            </span>
+          ) : (
+            <button
+              key={n}
+              onClick={() => setPage(n)}
+              aria-current={n === page ? "page" : undefined}
+              className={cn(
+                navBtn,
+                "num",
+                n === page &&
+                  "bg-gradient-to-b from-[#3b74f0] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_4px_10px_-4px_rgba(37,99,235,0.6)] hover:bg-none hover:text-white dark:text-[#071226]",
+              )}
+            >
+              {n}
+            </button>
+          ),
+        )}
+        <button className={navBtn} onClick={() => setPage(page + 1)} disabled={page === pageCount} aria-label="Next page">
+          <ChevronRight size={16} />
+        </button>
+      </nav>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Table                                                               */
 /* ------------------------------------------------------------------ */
 export interface Col<T> {
@@ -215,10 +327,9 @@ export interface Col<T> {
   align?: "left" | "right" | "center";
   className?: string;
 }
-export function Table<T>({ cols, rows, rowKey, onRowClick, empty = "No records", maxRows }: { cols: Col<T>[]; rows: T[]; rowKey: (r: T) => string; onRowClick?: (r: T) => void; empty?: string; maxRows?: number }) {
-  const [all, setAll] = useState(false);
-  const limited = !!maxRows && rows.length > maxRows && !all;
-  const shown = limited ? rows.slice(0, maxRows) : rows;
+export function Table<T>({ cols, rows, rowKey, onRowClick, empty = "No records", pageSize = 10 }: { cols: Col<T>[]; rows: T[]; rowKey: (r: T) => string; onRowClick?: (r: T) => void; empty?: string; pageSize?: number }) {
+  const pager = usePagination(rows, pageSize);
+  const shown = pager.rows;
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-max border-separate border-spacing-0 text-[13px]">
@@ -273,16 +384,7 @@ export function Table<T>({ cols, rows, rowKey, onRowClick, empty = "No records",
           ))}
         </tbody>
       </table>
-      {maxRows && rows.length > maxRows && (
-        <div className="flex items-center justify-between gap-3 border-t border-line bg-card-2/60 px-5 py-2.5 text-[12px] text-muted">
-          <span className="num">
-            Showing <span className="font-semibold text-ink-2">{shown.length}</span> of <span className="font-semibold text-ink-2">{rows.length}</span> records
-          </span>
-          <button onClick={() => setAll((v) => !v)} className="rounded-lg border border-line bg-card px-2.5 py-1 font-medium text-ink-2 shadow-xs transition hover:border-brand/40 hover:text-brand">
-            {all ? `Show first ${maxRows}` : "Show all"}
-          </button>
-        </div>
-      )}
+      <Pagination pager={pager} />
     </div>
   );
 }
