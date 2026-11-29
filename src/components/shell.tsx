@@ -5,13 +5,11 @@ import {
   Bell,
   BookOpen,
   Building2,
-  CalendarDays,
   Calculator,
   Check,
   ChevronsLeft,
   ChevronsRight,
   ChevronDown,
-  ChevronRight,
   CornerDownLeft,
   Factory,
   FileBarChart,
@@ -355,15 +353,19 @@ function RoleMenu() {
   const isOwner = user?.role === "owner";
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} className="flex h-9 items-center gap-2 rounded-lg border border-line-strong bg-card pl-1 pr-2 shadow-xs transition hover:bg-card-2" aria-label="Account menu">
-        <span className="grid h-7 w-7 place-items-center rounded-md bg-gradient-to-br from-[#6d8bff] to-[#4f5ef0] text-[11px] font-semibold text-white">{initials(user?.name ?? viewing.person)}</span>
-        <span className="hidden whitespace-nowrap text-left leading-tight xl:block">
-          <span className="block text-[12.5px] font-medium text-ink">{user && user.role !== role ? `Viewing as ${viewing.label}` : own?.label}</span>
+      <button onClick={() => setOpen((o) => !o)} className="flex h-10 items-center gap-2.5 rounded-xl border border-line bg-card pl-1 pr-2.5 shadow-xs transition hover:bg-card-2" aria-label="Account menu">
+        <span className="relative">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-[#6d8bff] to-[#4f5ef0] text-[11.5px] font-semibold text-white">{initials(user?.name ?? viewing.person)}</span>
+          <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#22c55e] ring-2 ring-card" />
+        </span>
+        <span className="hidden max-w-[160px] whitespace-nowrap text-left leading-tight lg:block">
+          <span className="block truncate text-[12.5px] font-semibold text-ink">{user?.name.replace(/^(Alhaj|Engr\.|Md\.)\s+/, "") ?? viewing.person}</span>
+          <span className="block truncate text-[11px] text-muted">{user && user.role !== role ? `Viewing as ${viewing.label}` : own?.label}</span>
         </span>
         <ChevronDown size={14} className="text-muted" />
       </button>
       {open && (
-        <div className="animate-in absolute right-0 top-11 z-40 w-72 overflow-hidden rounded-xl border border-line bg-card shadow-lg">
+        <div className="animate-in absolute right-0 top-12 z-40 w-72 overflow-hidden rounded-2xl border border-line bg-card shadow-lg">
           <div className="border-b border-line px-4 py-3">
             <div className="truncate text-[13.5px] font-semibold text-ink">{user?.name}</div>
             <div className="truncate text-[12px] text-muted">
@@ -430,17 +432,20 @@ function RoleMenu() {
 
 function SmsMenu() {
   const sms = useDb((s) => s.sms);
+  const today = sms.filter((m) => m.at.startsWith(DEMO_TODAY)).length;
   const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} className="relative grid h-9 w-9 place-items-center rounded-lg text-ink-2 transition hover:bg-card-3" aria-label="Messages sent">
-        <Bell size={18} />
-        <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#e5484d] ring-2 ring-card" />
+      <button onClick={() => setOpen((o) => !o)} className="relative grid h-8 w-8 place-items-center rounded-lg text-ink-2 transition hover:bg-card-3 hover:text-ink" aria-label="Messages sent" title="SMS sent">
+        <Bell size={17} />
+        {today > 0 && (
+          <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gradient-to-br from-[#ff6b6b] to-[#e5484d] px-1 text-[10px] font-bold text-white ring-2 ring-card">{today > 9 ? "9+" : today}</span>
+        )}
       </button>
       {open && (
-        <div className="animate-in absolute right-0 top-11 z-40 w-[22rem] overflow-hidden rounded-xl border border-line bg-card shadow-lg">
+        <div className="animate-in absolute right-0 top-12 z-40 w-[22rem] overflow-hidden rounded-2xl border border-line bg-card shadow-lg">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <div className="text-[13px] font-semibold text-ink">{t("SMS Log")}</div>
             <span className="text-xs text-muted">{sms.length} sent</span>
@@ -472,47 +477,69 @@ function Topbar({ onSearch }: { onSearch: () => void }) {
   const reset = useDb((s) => s.reset);
   const t = useT();
   const cur = useCurrentNav();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const dateLabel = new Date(DEMO_TODAY + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const iconBtn = "grid h-8 w-8 place-items-center rounded-lg text-ink-2 transition hover:bg-card-3 hover:text-ink";
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-line bg-card/85 backdrop-blur-md">
-      <div className="mx-auto flex h-[60px] max-w-[1440px] items-center gap-2 px-4 sm:px-6">
-        <button className="grid h-9 w-9 place-items-center rounded-lg text-ink-2 hover:bg-card-3 lg:hidden" onClick={() => setSidebar(true)} aria-label="Open menu">
-          <Menu size={20} />
+    <header
+      className={cn(
+        "no-print sticky top-0 z-30 border-b transition-[background-color,box-shadow,border-color] duration-200",
+        scrolled ? "border-line/80 bg-card/75 shadow-[0_10px_30px_-20px_rgba(15,29,51,0.35)] backdrop-blur-xl" : "border-transparent bg-bg/70 backdrop-blur-md",
+      )}
+    >
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6">
+        <button className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-card text-ink-2 shadow-xs hover:bg-card-2 lg:hidden" onClick={() => setSidebar(true)} aria-label="Open menu">
+          <Menu size={19} />
         </button>
-        <nav className="hidden min-w-0 items-center gap-1.5 whitespace-nowrap text-[13px] sm:flex">
-          <span className="text-muted">{t(cur.group)}</span>
-          <ChevronRight size={14} className="text-muted/70" />
-          <span className="truncate font-medium text-ink">{t(cur.item.label)}</span>
-        </nav>
+
+        <div className="hidden min-w-0 leading-tight sm:block">
+          <div className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">{t(cur.group)}</div>
+          <div className="truncate text-[15px] font-semibold tracking-tight text-ink">{t(cur.item.label)}</div>
+        </div>
+
         <div className="flex-1" />
-        <button onClick={onSearch} className="hidden h-9 w-56 items-center gap-2 rounded-lg border border-line-strong bg-card-2 px-3 text-[13px] text-muted transition hover:border-brand/40 md:flex">
-          <Search size={15} />
-          <span className="flex-1 text-left">Search modules…</span>
-          <kbd className="rounded border border-line-strong bg-card px-1.5 text-[10.5px]">Ctrl K</kbd>
+
+        <button
+          onClick={onSearch}
+          className="group hidden h-10 w-64 items-center gap-2.5 rounded-xl border border-line bg-card px-3.5 text-[13px] text-muted shadow-xs transition hover:border-brand/40 hover:shadow-[0_0_0_4px_var(--brand-ring)] md:flex xl:w-80"
+        >
+          <Search size={16} className="transition group-hover:text-brand" />
+          <span className="flex-1 truncate whitespace-nowrap text-left">Search modules…</span>
+          <kbd className="rounded-md border border-line bg-card-2 px-1.5 py-0.5 font-sans text-[10.5px] font-medium text-muted">Ctrl K</kbd>
         </button>
-        <button onClick={onSearch} className="grid h-9 w-9 place-items-center rounded-lg text-ink-2 hover:bg-card-3 md:hidden" aria-label="Search">
+        <button onClick={onSearch} className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-card text-ink-2 shadow-xs md:hidden" aria-label="Search">
           <Search size={18} />
         </button>
-        <div className="hidden h-9 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] text-muted xl:flex">
-          <CalendarDays size={15} /> {fmtDate(DEMO_TODAY)}
+
+        <div className="num hidden h-10 items-center rounded-xl border border-line bg-card px-3.5 text-[12.5px] font-medium text-ink-2 shadow-xs 2xl:flex">{dateLabel}</div>
+
+        <div className="flex h-10 items-center gap-0.5 rounded-xl border border-line bg-card p-1 shadow-xs">
+          <button onClick={() => setLang(lang === "en" ? "bn" : "en")} className="h-8 rounded-lg px-2.5 text-[12.5px] font-semibold text-ink-2 transition hover:bg-card-3 hover:text-ink" title="Language / ভাষা">
+            {lang === "en" ? "বাংলা" : "EN"}
+          </button>
+          <span className="mx-0.5 h-5 w-px bg-line" />
+          <button onClick={() => setTheme(theme === "light" ? "dark" : "light")} className={iconBtn} aria-label="Toggle theme" title={theme === "light" ? "Dark mode" : "Light mode"}>
+            {theme === "light" ? <Moon size={17} /> : <Sun size={17} />}
+          </button>
+          <SmsMenu />
+          <button
+            onClick={() => {
+              if (confirm("Reset all demo data to the starting point?")) reset();
+            }}
+            className={cn(iconBtn, "hidden md:grid")}
+            title={t("Reset demo data")}
+            aria-label={t("Reset demo data")}
+          >
+            <RotateCcw size={16} />
+          </button>
         </div>
-        <div className="mx-1 hidden h-6 w-px bg-line sm:block" />
-        <button onClick={() => setLang(lang === "en" ? "bn" : "en")} className="h-9 rounded-lg px-2.5 text-[12.5px] font-semibold text-ink-2 transition hover:bg-card-3" title="Language / ভাষা">
-          {lang === "en" ? "বাংলা" : "EN"}
-        </button>
-        <button onClick={() => setTheme(theme === "light" ? "dark" : "light")} className="grid h-9 w-9 place-items-center rounded-lg text-ink-2 transition hover:bg-card-3" aria-label="Toggle theme">
-          {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
-        </button>
-        <SmsMenu />
-        <button
-          onClick={() => {
-            if (confirm("Reset all demo data to the starting point?")) reset();
-          }}
-          className="hidden h-9 w-9 place-items-center rounded-lg text-ink-2 transition hover:bg-card-3 md:grid"
-          title={t("Reset demo data")}
-          aria-label={t("Reset demo data")}
-        >
-          <RotateCcw size={17} />
-        </button>
+
         <RoleMenu />
       </div>
     </header>
