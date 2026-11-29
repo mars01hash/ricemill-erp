@@ -112,14 +112,14 @@ export const IMAGE_CREDITS: ImageCredit[] = [
     "changes": "Mirrored, cropped and resized"
   },
   {
-    "file": "/images/banner-rice-samples.jpg",
-    "alt": "Sample bowls of milled rice varieties on a wholesale counter, Khulna",
+    "file": "/images/banner-rice-bags.jpg",
+    "alt": "Stacked bags of packed rice ready for dispatch",
     "usedOn": "Sales Orders",
-    "title": "Rice wholesale merchant behind sample bowls of milled rice varieties Khulna.jpg",
-    "artist": "TanvirSdq",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Rice_wholesale_merchant_behind_sample_bowls_of_milled_rice_varieties_Khulna.jpg",
+    "title": "Rice sacks.jpg",
+    "artist": "ProjectManhattan",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rice_sacks.jpg",
     "changes": "Cropped and resized"
   }
 ];
@@ -132,7 +132,7 @@ export const IMG = {
   godown: "/images/banner-godown.jpg",
   drying: "/images/banner-drying.jpg",
   truck: "/images/banner-truck.jpg",
-  riceSamples: "/images/banner-rice-samples.jpg",
+  riceBags: "/images/banner-rice-bags.jpg",
   thumbRice: "/images/thumb-rice.jpg",
   thumbPaddy: "/images/thumb-paddy.jpg",
 } as const;

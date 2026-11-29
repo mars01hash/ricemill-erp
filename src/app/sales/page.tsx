@@ -68,9 +68,9 @@ export default function SalesPage() {
         }
       />
       <PageBanner
-        src={IMG.riceSamples}
-        alt="Sample bowls of milled rice varieties on a wholesale counter"
-        credit={photoCredit(IMG.riceSamples)}
+        src={IMG.riceBags}
+        alt="Stacked bags of packed rice ready for dispatch"
+        credit={photoCredit(IMG.riceBags)}
         eyebrow="Dealers · aratdars · retail · government"
         title={`${tons(stats.riceKg, 0)} of rice sold this month`}
       >
