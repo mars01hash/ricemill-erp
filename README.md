@@ -28,7 +28,30 @@ Edit `src/lib/config.ts`. It holds the product name, client mill name, address, 
 
 Click **Reset demo data** in the top bar. It restores the starting data so the story below works the same way every time.
 
-The app opens on a TechBeez-branded **demo login page**. Pick a role, type any password and sign in (no real authentication; nothing leaves the browser). Use **Sign out** in the avatar menu to return to it, which makes a good opening for the demo.
+The app opens on the TechBeez-branded **login page**. Sign in with one of the demo accounts below, or click **Demo accounts** on the login page to fill the form. Use **Sign out** in the account menu (top right) to return to it, which makes a good opening for the demo.
+
+## Demo accounts
+
+All accounts share the demo password **`TechBeez@2026`**.
+
+| Role | Username |
+|---|---|
+| Owner / MD | `nurul.absar` |
+| Mill Manager | `kamrul.hasan` |
+| Weighbridge Operator | `selim` |
+| QC Officer | `nasrin.akter` |
+| Accountant | `abu.taher` |
+| Sales Officer | `rashed.chowdhury` |
+| Godown Keeper | `monir.hossain` |
+
+How sign-in behaves:
+
+- Wrong password: generic "Incorrect username or password". After 3 failures it warns how many attempts are left; after 5 the account locks for 5 minutes.
+- Sessions last 8 hours, or 7 days with "Keep me signed in". An expired session returns to the login page with a message.
+- The owner can **View as** any role from the account menu without signing out (used in the demo script), manage accounts in **Admin → Users & Roles** (unlock, deactivate, reset password), and everyone can **Change password**.
+- Every sign-in, failed attempt, lock, sign-out and password change is written to the **Audit Trail**.
+
+This is demo authentication for the static prototype: accounts and password hashes (salted SHA-256) live in the browser. Phase 2 moves it to a server with database-stored hashes, HTTP-only session cookies and rate limiting. Remove the "Demo accounts" helper on the login page (`DEMO_PASSWORD` in `src/app/login/page.tsx`) before any real deployment.
 
 ## Demo script (about 15 minutes)
 
@@ -40,8 +63,8 @@ The app opens on a TechBeez-branded **demo login page**. Pick a role, type any p
 | 4 | Production | Record output on the in-progress batch. Lower head rice by ~5% to show the **low-yield flag**. Open the batch to see profit and traceability to lots and suppliers. | "Every batch has a profit figure, and I know who to ask about losses." |
 | 5 | Leakage Control | The new flag is on top with its ৳ value and shift. Tare mismatch and godown shortage cases. 30-day reconciliation tab. | "Theft and waste become visible." |
 | 6 | Stock & Godowns | Godown fill levels, lot ageing, storage-loss estimate. | "Holding stock has a cost and I can see it." |
-| 7 | Sales | Switch role to **Sales Officer** → New order (the default dealer is near their limit) → blocked by the credit limit. | "Staff cannot over-extend credit." |
-| 8 | Approvals | Switch role to **Owner** → approve on the phone mock-up → back in Sales: Deliver (challan) → Invoice (Mushak 6.3) → Collect by bKash or post-dated cheque. | "I approve from my phone." |
+| 7 | Sales | Account menu → **View as Sales Officer** → New order (the default dealer is near their limit) → blocked by the credit limit. | "Staff cannot over-extend credit." |
+| 8 | Approvals | Account menu → **View as Owner / MD** → approve on the phone mock-up → back in Sales: Deliver (challan) → Invoice (Mushak 6.3) → Collect by bKash or post-dated cheque. | "I approve from my phone." |
 | 9 | Bank & CC Loan | Drawing power, utilisation, one-click **stock statement for the bank**. | "The monthly bank report takes one click." |
 | 10 | Dashboard | Numbers have moved. Switch to Bangla. Toggle dark mode. Show the role switcher: each role sees only its menus. | "It's built for us." |
 

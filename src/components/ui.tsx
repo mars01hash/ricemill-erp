@@ -179,7 +179,7 @@ export function Field({ label, children, hint, className }: { label: string; chi
 
 const inputCls =
   "h-9 w-full rounded-lg border border-line-strong bg-card px-3 text-[13.5px] text-ink shadow-xs outline-none transition placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-[var(--brand-ring)]";
-export function Input(p: React.InputHTMLAttributes<HTMLInputElement>) {
+export function Input(p: React.ComponentProps<"input">) {
   return <input {...p} className={cn(inputCls, "num", p.className)} />;
 }
 export function Select({ options, ...p }: React.SelectHTMLAttributes<HTMLSelectElement> & { options: { value: string; label: string }[] }) {

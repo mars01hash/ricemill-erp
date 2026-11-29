@@ -46,9 +46,11 @@ import { BRAND, DEMO_TODAY } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 import { Logo, LogoMark } from "@/components/logo";
 import { NAV, ROLES, type NavItem } from "@/lib/nav";
+import { useAuth } from "@/lib/auth";
 import { setActingRole, useDb, useUi } from "@/lib/store";
 import type { Role } from "@/lib/types";
 import { cn, fmtDate } from "@/lib/util";
+import { Button, Field, Input, Modal } from "@/components/ui";
 
 const noopSubscribe = () => () => {};
 
@@ -129,16 +131,23 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
 function SidebarFooter() {
   const role = useUi((s) => s.role);
-  const person = ROLES.find((r) => r.id === role)!;
+  const user = useAuth((s) => s.currentUser());
+  const viewing = ROLES.find((r) => r.id === role)!;
+  const own = ROLES.find((r) => r.id === user?.role);
   return (
     <div className="border-t border-side-line p-3">
       <div className="flex items-center gap-3 rounded-lg px-2 py-2">
-        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#6d8bff] to-[#4f5ef0] text-[12px] font-semibold text-white">{initials(person.person)}</div>
+        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#6d8bff] to-[#4f5ef0] text-[12px] font-semibold text-white">{initials(user?.name ?? viewing.person)}</div>
         <div className="min-w-0 leading-tight">
-          <div className="truncate text-[13px] font-medium text-white">{person.person}</div>
-          <div className="truncate text-[11.5px] text-side-muted">{person.label}</div>
+          <div className="truncate text-[13px] font-medium text-white">{user?.name ?? viewing.person}</div>
+          <div className="truncate text-[11.5px] text-side-muted">{own?.label}</div>
         </div>
       </div>
+      {user && user.role !== role && (
+        <div className="mt-1 rounded-lg border border-[#6d8bff]/30 bg-[#6d8bff]/10 px-3 py-2 text-[11.5px] text-side-ink">
+          Viewing as <span className="font-semibold text-white">{viewing.label}</span>
+        </div>
+      )}
       <div className="mt-2 rounded-lg bg-white/[0.04] px-3 py-2.5 text-[11.5px] leading-snug text-side-muted">
         <div className="font-medium text-side-ink">{BRAND.company}</div>
         <div>Capacity {BRAND.capacityTonsPerDay} t/day · Chattogram</div>
@@ -240,52 +249,136 @@ function useOutside<T extends HTMLElement>(open: boolean, close: () => void) {
   return ref;
 }
 
+function ChangePasswordModal({ onClose }: { onClose: () => void }) {
+  const changePassword = useAuth((st) => st.changePassword);
+  const [cur, setCur] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [err, setErr] = useState("");
+  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    if (next !== confirm) return setErr("New passwords do not match.");
+    setBusy(true);
+    const r = await changePassword(cur, next);
+    setBusy(false);
+    if (!r.ok) return setErr(r.error ?? "Could not change password.");
+    setDone(true);
+  };
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title="Change password"
+      description="At least 8 characters, with letters and numbers."
+      footer={
+        done ? (
+          <Button onClick={onClose}>Done</Button>
+        ) : (
+          <>
+            <Button variant="secondary" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button onClick={save} disabled={busy || !cur || !next || !confirm}>
+              {busy ? "Saving…" : "Update password"}
+            </Button>
+          </>
+        )
+      }
+    >
+      {done ? (
+        <div className="rounded-lg bg-ok-soft px-3 py-2.5 text-[13px] text-ok">Password updated. Use the new password next time you sign in.</div>
+      ) : (
+        <div className="space-y-3.5">
+          <Field label="Current password">
+            <Input type="password" value={cur} onChange={(e) => { setCur(e.target.value); setErr(""); }} autoComplete="current-password" />
+          </Field>
+          <Field label="New password">
+            <Input type="password" value={next} onChange={(e) => { setNext(e.target.value); setErr(""); }} autoComplete="new-password" />
+          </Field>
+          <Field label="Confirm new password">
+            <Input type="password" value={confirm} onChange={(e) => { setConfirm(e.target.value); setErr(""); }} autoComplete="new-password" />
+          </Field>
+          {err && <div className="rounded-lg bg-danger-soft px-3 py-2 text-[13px] text-danger">{err}</div>}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
 function RoleMenu() {
-  const { role, setRole, signOut } = useUi();
+  const { role, setRole } = useUi();
+  const user = useAuth((st) => st.currentUser());
+  const logout = useAuth((st) => st.logout);
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [pwOpen, setPwOpen] = useState(false);
   const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
-  const person = ROLES.find((r) => r.id === role)!;
+  const viewing = ROLES.find((r) => r.id === role)!;
+  const own = ROLES.find((r) => r.id === user?.role);
+  const isOwner = user?.role === "owner";
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} className="flex h-9 items-center gap-2 rounded-lg border border-line-strong bg-card pl-1 pr-2 shadow-xs transition hover:bg-card-2" aria-label="Switch role">
-        <span className="grid h-7 w-7 place-items-center rounded-md bg-gradient-to-br from-[#6d8bff] to-[#4f5ef0] text-[11px] font-semibold text-white">{initials(person.person)}</span>
+      <button onClick={() => setOpen((o) => !o)} className="flex h-9 items-center gap-2 rounded-lg border border-line-strong bg-card pl-1 pr-2 shadow-xs transition hover:bg-card-2" aria-label="Account menu">
+        <span className="grid h-7 w-7 place-items-center rounded-md bg-gradient-to-br from-[#6d8bff] to-[#4f5ef0] text-[11px] font-semibold text-white">{initials(user?.name ?? viewing.person)}</span>
         <span className="hidden whitespace-nowrap text-left leading-tight xl:block">
-          <span className="block text-[12.5px] font-medium text-ink">{person.label}</span>
+          <span className="block text-[12.5px] font-medium text-ink">{user && user.role !== role ? `Viewing as ${viewing.label}` : own?.label}</span>
         </span>
         <ChevronDown size={14} className="text-muted" />
       </button>
       {open && (
         <div className="animate-in absolute right-0 top-11 z-40 w-72 overflow-hidden rounded-xl border border-line bg-card shadow-lg">
           <div className="border-b border-line px-4 py-3">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">View the system as</div>
-            <div className="mt-0.5 text-xs text-muted">Each role sees only its own menus and actions.</div>
+            <div className="truncate text-[13.5px] font-semibold text-ink">{user?.name}</div>
+            <div className="truncate text-[12px] text-muted">
+              {user?.username} · {own?.label}
+            </div>
+            {user?.lastLogin && <div className="mt-1 text-[11.5px] text-muted">Signed in at {user.lastLogin.slice(11)}</div>}
           </div>
-          <ul className="p-1.5">
-            {ROLES.map((r) => (
-              <li key={r.id}>
-                <button
-                  onClick={() => {
-                    setActingRole(r.id as Role);
-                    setRole(r.id as Role);
-                    setOpen(false);
-                  }}
-                  className={cn("flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition", r.id === role ? "bg-brand-soft" : "hover:bg-card-2")}
-                >
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-card-3 text-[11px] font-semibold text-ink-2">{initials(r.person)}</span>
-                  <span className="min-w-0 flex-1 leading-tight">
-                    <span className="block truncate text-[13px] font-medium text-ink">{r.label}</span>
-                    <span className="block truncate text-[11.5px] text-muted">{r.person}</span>
-                  </span>
-                  {r.id === role && <Check size={15} className="text-brand" />}
-                </button>
-              </li>
-            ))}
-          </ul>
+          {isOwner && (
+            <>
+              <div className="px-4 pb-1 pt-3">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">View as</div>
+                <div className="mt-0.5 text-xs text-muted">Preview what each role can see and do.</div>
+              </div>
+              <ul className="max-h-72 overflow-y-auto p-1.5">
+                {ROLES.map((r) => (
+                  <li key={r.id}>
+                    <button
+                      onClick={() => {
+                        setActingRole(r.id as Role);
+                        setRole(r.id as Role);
+                        setOpen(false);
+                      }}
+                      className={cn("flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition", r.id === role ? "bg-brand-soft" : "hover:bg-card-2")}
+                    >
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-card-3 text-[11px] font-semibold text-ink-2">{initials(r.person)}</span>
+                      <span className="min-w-0 flex-1 leading-tight">
+                        <span className="block truncate text-[13px] font-medium text-ink">{r.label}</span>
+                        <span className="block truncate text-[11.5px] text-muted">{r.person}</span>
+                      </span>
+                      {r.id === role && <Check size={15} className="text-brand" />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           <div className="border-t border-line p-1.5">
             <button
               onClick={() => {
                 setOpen(false);
-                signOut();
+                setPwOpen(true);
+              }}
+              className="flex w-full items-center rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-ink-2 transition hover:bg-card-2"
+            >
+              Change password
+            </button>
+            <button
+              onClick={() => {
+                setOpen(false);
+                logout("manual");
+                router.replace("/login");
               }}
               className="flex w-full items-center rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-danger transition hover:bg-danger-soft"
             >
@@ -294,6 +387,7 @@ function RoleMenu() {
           </div>
         </div>
       )}
+      {pwOpen && <ChangePasswordModal onClose={() => setPwOpen(false)} />}
     </div>
   );
 }
@@ -434,16 +528,33 @@ export function AppShell({ children }: { children: ReactNode }) {
   const lang = useUi((s) => s.lang);
   const open = useUi((s) => s.sidebarOpen);
   const setSidebar = useUi((s) => s.setSidebar);
-  const authed = useUi((s) => s.authed);
+  const session = useAuth((s) => s.session);
+  const isValid = useAuth((s) => s.isValid);
+  const logout = useAuth((s) => s.logout);
+  const authed = !!session && isValid();
   const path = usePathname();
   const router = useRouter();
   const onLogin = path.startsWith("/login");
   const [palette, setPalette] = useState(false);
   useEffect(() => {
     if (!mounted) return;
-    if (!authed && !onLogin) router.replace("/login");
+    if (!authed && !onLogin) {
+      if (session) logout("expired");
+      router.replace("/login");
+    }
     if (authed && onLogin) router.replace("/");
-  }, [mounted, authed, onLogin, router]);
+  }, [mounted, authed, onLogin, router, session, logout]);
+  // session expiry while the app is open
+  useEffect(() => {
+    if (!session) return;
+    const id = setInterval(() => {
+      if (!useAuth.getState().isValid()) {
+        useAuth.getState().logout("expired");
+        router.replace("/login");
+      }
+    }, 30_000);
+    return () => clearInterval(id);
+  }, [session, router]);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.lang = lang === "bn" ? "bn" : "en";

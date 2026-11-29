@@ -6,6 +6,7 @@ import { dailyStats, stockByItem } from "@/lib/calc";
 import { BRAND, DEMO_TODAY, KG_PER_MAUND } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 import { NAV, ROLES } from "@/lib/nav";
+import { useAuth } from "@/lib/auth";
 import { useDb } from "@/lib/store";
 import type { AuditLog, Role, SmsLog, Variety } from "@/lib/types";
 import { cn, num, pct, tk, tkShort, tons } from "@/lib/util";
@@ -75,6 +76,7 @@ function UsersRoles() {
           );
         })}
       </div>
+      <UserAccounts />
       <Card pad={false} title={t("Permissions matrix")} actions={<span className="text-xs text-muted">{t("Module access by role")}</span>}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-max text-sm">
@@ -416,5 +418,61 @@ function Switch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
     >
       <span className={cn("inline-block h-5 w-5 rounded-full bg-card shadow transition", on ? "translate-x-5" : "translate-x-0.5")} />
     </button>
+  );
+}
+
+function UserAccounts() {
+  const users = useAuth((st) => st.users);
+  const me = useAuth((st) => st.currentUser());
+  const { setActive, unlock, resetPassword } = useAuth();
+  const [msg, setMsg] = useState<string | null>(null);
+  const clear = useCallback(() => setMsg(null), []);
+  const isOwner = me?.role === "owner";
+  const status = (u: (typeof users)[number]) =>
+    !u.active ? <Badge tone="neutral">Deactivated</Badge> : u.lockedUntil && u.lockedUntil > Date.now() ? <Badge tone="danger">Locked</Badge> : <Badge tone="ok">Active</Badge>;
+  return (
+    <Card pad={false} title="User accounts" subtitle={isOwner ? "Sign-in accounts, one per person. Only the owner can manage accounts." : "Only the owner can manage accounts."}>
+      <Table
+        rows={users}
+        rowKey={(u) => u.id}
+        cols={[
+          { key: "n", header: "Name", cell: (u) => <div><div>{u.name}</div><div className="font-mono text-[11.5px] font-normal text-muted">{u.username}</div></div> },
+          { key: "r", header: "Role", cell: (u) => ROLE_LABEL[u.role] },
+          { key: "l", header: "Last sign-in", cell: (u) => (u.lastLogin ? u.lastLogin : <span className="text-muted">Never</span>) },
+          { key: "f", header: "Failed attempts", align: "right", cell: (u) => (u.failed ? <span className="text-danger">{u.failed}</span> : "0") },
+          { key: "s", header: "Status", cell: (u) => <div className="flex items-center gap-1.5">{status(u)}{u.mustChange && <Badge tone="warn">Temp password</Badge>}</div> },
+          {
+            key: "a",
+            header: "",
+            cell: (u) =>
+              isOwner && u.id !== me?.id ? (
+                <div className="flex justify-end gap-1.5">
+                  {u.lockedUntil && u.lockedUntil > Date.now() && (
+                    <Button size="sm" variant="secondary" onClick={() => { unlock(u.id); setMsg(`${u.name} unlocked.`); }}>
+                      Unlock
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={async () => {
+                      await resetPassword(u.id, "TechBeez@2026");
+                      setMsg(`Password for ${u.username} reset to the default demo password (see README).`);
+                    }}
+                  >
+                    Reset password
+                  </Button>
+                  <Button size="sm" variant={u.active ? "ghost" : "secondary"} onClick={() => { setActive(u.id, !u.active); setMsg(`${u.name} ${u.active ? "deactivated" : "activated"}.`); }}>
+                    {u.active ? "Deactivate" : "Activate"}
+                  </Button>
+                </div>
+              ) : u.id === me?.id ? (
+                <span className="block text-right text-xs text-muted">You</span>
+              ) : null,
+          },
+        ]}
+      />
+      <Toast msg={msg} onDone={clear} />
+    </Card>
   );
 }
