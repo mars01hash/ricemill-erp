@@ -5,7 +5,12 @@ import {
   Bell,
   BookOpen,
   Building2,
+  CalendarDays,
   Calculator,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  CornerDownLeft,
   Factory,
   FileBarChart,
   FileCheck2,
@@ -14,7 +19,6 @@ import {
   Handshake,
   IdCard,
   Landmark,
-  Languages,
   LayoutDashboard,
   Menu,
   MessageSquareText,
@@ -23,6 +27,7 @@ import {
   ReceiptText,
   RotateCcw,
   Scale,
+  Search,
   Settings,
   ShieldAlert,
   ShoppingCart,
@@ -35,32 +40,55 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-
-const noopSubscribe = () => () => {};
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { BRAND, DEMO_TODAY } from "@/lib/config";
 import { useT } from "@/lib/i18n";
-import { NAV, ROLES } from "@/lib/nav";
+import { NAV, ROLES, type NavItem } from "@/lib/nav";
 import { setActingRole, useDb, useUi } from "@/lib/store";
 import type { Role } from "@/lib/types";
 import { cn, fmtDate } from "@/lib/util";
 
-const ICONS: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+const noopSubscribe = () => () => {};
+
+const ICONS: Record<string, React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>> = {
   LayoutDashboard, BadgeCheck, ShieldAlert, Scale, Wheat, Calculator, Factory, FlaskConical, Warehouse, Package,
   ShoppingCart, Users, Landmark, Handshake, Truck, BookOpen, HandCoins, Building2, ReceiptText, FileBarChart,
   IdCard, Wrench, FileCheck2, Settings,
 };
 
+function isActive(href: string, path: string) {
+  return href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, ""));
+}
+
+function useCurrentNav() {
+  const path = usePathname();
+  for (const g of NAV) for (const i of g.items) if (isActive(i.href, path)) return { group: g.label, item: i };
+  return { group: "Overview", item: NAV[0].items[0] };
+}
+
+function initials(name: string) {
+  return name
+    .replace(/^(Alhaj|Engr\.|Md\.)\s+/, "")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((x) => x[0])
+    .join("");
+}
+
+/* ------------------------------------------------------------------ */
+/* Sidebar                                                             */
+/* ------------------------------------------------------------------ */
 function Logo() {
   return (
-    <div className="flex items-center gap-2.5">
-      <div className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-white dark:text-black">
-        <Wheat size={20} />
+    <div className="flex items-center gap-3">
+      <div className="grid h-9 w-9 place-items-center rounded-[10px] bg-gradient-to-br from-[#34c47c] to-[#0d7a4c] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
+        <Wheat size={19} strokeWidth={2.2} />
       </div>
       <div className="leading-tight">
-        <div className="text-[15px] font-bold text-ink">{BRAND.product}</div>
-        <div className="text-[11px] text-muted">{BRAND.tagline}</div>
+        <div className="text-[15px] font-semibold tracking-tight text-white">{BRAND.product}</div>
+        <div className="text-[11px] text-side-muted">{BRAND.tagline}</div>
       </div>
     </div>
   );
@@ -72,17 +100,17 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const t = useT();
   const pending = useDb((s) => s.approvals.filter((a) => a.status === "pending").length);
   return (
-    <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+    <nav className="side-scroll flex-1 space-y-6 overflow-y-auto px-3 py-5">
       {NAV.map((g) => {
         const items = g.items.filter((i) => i.roles.includes(role));
         if (!items.length) return null;
         return (
           <div key={g.label}>
-            <div className="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted/80">{t(g.label)}</div>
+            <div className="mb-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-side-muted/80">{t(g.label)}</div>
             <ul className="space-y-0.5">
               {items.map((i) => {
                 const Icon = ICONS[i.icon] ?? LayoutDashboard;
-                const active = i.href === "/" ? path === "/" : path.startsWith(i.href.replace(/\/$/, ""));
+                const active = isActive(i.href, path);
                 return (
                   <li key={i.href}>
                     <Link
@@ -90,14 +118,15 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                       prefetch={false}
                       onClick={onNavigate}
                       className={cn(
-                        "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition",
-                        active ? "bg-brand-soft font-semibold text-brand" : "text-ink/80 hover:bg-card-2 hover:text-ink",
+                        "group relative flex items-center gap-3 rounded-lg px-3 py-[7px] text-[13.5px] transition-colors",
+                        active ? "bg-white/[0.08] font-medium text-white" : "text-side-ink hover:bg-white/[0.04] hover:text-white",
                       )}
                     >
-                      <Icon size={17} className={active ? "text-brand" : "text-muted"} />
-                      <span className="flex-1">{t(i.label)}</span>
+                      {active && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-r-full bg-side-active" />}
+                      <Icon size={17} strokeWidth={1.9} className={active ? "text-side-active" : "text-side-muted group-hover:text-side-ink"} />
+                      <span className="flex-1 truncate">{t(i.label)}</span>
                       {i.href === "/approvals/" && pending > 0 && (
-                        <span className="rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white">{pending}</span>
+                        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#e5484d] px-1.5 text-[10.5px] font-semibold text-white">{pending}</span>
                       )}
                     </Link>
                   </li>
@@ -111,6 +140,260 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+function SidebarFooter() {
+  const role = useUi((s) => s.role);
+  const person = ROLES.find((r) => r.id === role)!;
+  return (
+    <div className="border-t border-side-line p-3">
+      <div className="flex items-center gap-3 rounded-lg px-2 py-2">
+        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#d6a548] text-[12px] font-semibold text-[#2b1d05]">{initials(person.person)}</div>
+        <div className="min-w-0 leading-tight">
+          <div className="truncate text-[13px] font-medium text-white">{person.person}</div>
+          <div className="truncate text-[11.5px] text-side-muted">{person.label}</div>
+        </div>
+      </div>
+      <div className="mt-2 rounded-lg bg-white/[0.04] px-3 py-2.5 text-[11.5px] leading-snug text-side-muted">
+        <div className="font-medium text-side-ink">{BRAND.company}</div>
+        <div>Capacity {BRAND.capacityTonsPerDay} t/day · Chattogram</div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Command palette (Ctrl/⌘ + K)                                        */
+/* ------------------------------------------------------------------ */
+function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const role = useUi((s) => s.role);
+  const t = useT();
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  const [idx, setIdx] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const items = useMemo(() => {
+    const all: (NavItem & { group: string })[] = [];
+    for (const g of NAV) for (const i of g.items) if (i.roles.includes(role)) all.push({ ...i, group: g.label });
+    const s = q.trim().toLowerCase();
+    return s ? all.filter((i) => `${i.label} ${t(i.label)} ${i.group}`.toLowerCase().includes(s)) : all;
+  }, [q, role, t]);
+  useEffect(() => {
+    if (open) setTimeout(() => inputRef.current?.focus(), 10);
+  }, [open]);
+  if (!open) return null;
+  const go = (i?: NavItem) => {
+    if (!i) return;
+    router.push(i.href);
+    setQ("");
+    setIdx(0);
+    onClose();
+  };
+  return (
+    <div className="fixed inset-0 z-[80] flex items-start justify-center bg-[#07110c]/50 p-4 pt-[12vh] backdrop-blur-[2px]" onClick={onClose}>
+      <div className="animate-in w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-card shadow-lg" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-3 border-b border-line px-4">
+          <Search size={18} className="text-muted" />
+          <input
+            ref={inputRef}
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setIdx(0);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") setIdx((x) => Math.min(items.length - 1, x + 1));
+              else if (e.key === "ArrowUp") setIdx((x) => Math.max(0, x - 1));
+              else if (e.key === "Enter") go(items[idx]);
+              else if (e.key === "Escape") onClose();
+            }}
+            placeholder="Jump to a module… (gate, sales, cheques, bank…)"
+            className="h-12 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-muted"
+          />
+          <kbd className="rounded border border-line-strong px-1.5 text-[10.5px] text-muted">ESC</kbd>
+        </div>
+        <ul className="max-h-[50vh] overflow-y-auto p-2">
+          {items.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted">No module matches “{q}”</li>}
+          {items.map((i, n) => {
+            const Icon = ICONS[i.icon] ?? LayoutDashboard;
+            return (
+              <li key={i.href}>
+                <button
+                  onMouseEnter={() => setIdx(n)}
+                  onClick={() => go(i)}
+                  className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13.5px]", n === idx ? "bg-brand-soft text-ink" : "text-ink-2")}
+                >
+                  <span className={cn("grid h-8 w-8 place-items-center rounded-lg", n === idx ? "bg-card text-brand" : "bg-card-3 text-muted")}>
+                    <Icon size={16} />
+                  </span>
+                  <span className="flex-1">
+                    <span className="font-medium text-ink">{t(i.label)}</span>
+                    <span className="ml-2 text-xs text-muted">{t(i.group)}</span>
+                  </span>
+                  {n === idx && <CornerDownLeft size={14} className="text-muted" />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Top bar                                                             */
+/* ------------------------------------------------------------------ */
+function useOutside<T extends HTMLElement>(open: boolean, close: () => void) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && close();
+    document.addEventListener("mousedown", h);
+    return () => document.removeEventListener("mousedown", h);
+  }, [open, close]);
+  return ref;
+}
+
+function RoleMenu() {
+  const { role, setRole } = useUi();
+  const [open, setOpen] = useState(false);
+  const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
+  const person = ROLES.find((r) => r.id === role)!;
+  return (
+    <div className="relative" ref={ref}>
+      <button onClick={() => setOpen((o) => !o)} className="flex h-9 items-center gap-2 rounded-lg border border-line-strong bg-card pl-1 pr-2 shadow-xs transition hover:bg-card-2" aria-label="Switch role">
+        <span className="grid h-7 w-7 place-items-center rounded-md bg-[#d6a548] text-[11px] font-semibold text-[#2b1d05]">{initials(person.person)}</span>
+        <span className="hidden whitespace-nowrap text-left leading-tight xl:block">
+          <span className="block text-[12.5px] font-medium text-ink">{person.label}</span>
+        </span>
+        <ChevronDown size={14} className="text-muted" />
+      </button>
+      {open && (
+        <div className="animate-in absolute right-0 top-11 z-40 w-72 overflow-hidden rounded-xl border border-line bg-card shadow-lg">
+          <div className="border-b border-line px-4 py-3">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">View the system as</div>
+            <div className="mt-0.5 text-xs text-muted">Each role sees only its own menus and actions.</div>
+          </div>
+          <ul className="p-1.5">
+            {ROLES.map((r) => (
+              <li key={r.id}>
+                <button
+                  onClick={() => {
+                    setActingRole(r.id as Role);
+                    setRole(r.id as Role);
+                    setOpen(false);
+                  }}
+                  className={cn("flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition", r.id === role ? "bg-brand-soft" : "hover:bg-card-2")}
+                >
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-card-3 text-[11px] font-semibold text-ink-2">{initials(r.person)}</span>
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="block truncate text-[13px] font-medium text-ink">{r.label}</span>
+                    <span className="block truncate text-[11.5px] text-muted">{r.person}</span>
+                  </span>
+                  {r.id === role && <Check size={15} className="text-brand" />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SmsMenu() {
+  const sms = useDb((s) => s.sms);
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
+  return (
+    <div className="relative" ref={ref}>
+      <button onClick={() => setOpen((o) => !o)} className="relative grid h-9 w-9 place-items-center rounded-lg text-ink-2 transition hover:bg-card-3" aria-label="Messages sent">
+        <Bell size={18} />
+        <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#e5484d] ring-2 ring-card" />
+      </button>
+      {open && (
+        <div className="animate-in absolute right-0 top-11 z-40 w-[22rem] overflow-hidden rounded-xl border border-line bg-card shadow-lg">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <div className="text-[13px] font-semibold text-ink">{t("SMS Log")}</div>
+            <span className="text-xs text-muted">{sms.length} sent</span>
+          </div>
+          <ul className="max-h-96 divide-y divide-line overflow-y-auto">
+            {sms.slice(0, 15).map((m) => (
+              <li key={m.id} className="flex gap-3 px-4 py-3">
+                <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
+                  <MessageSquareText size={14} />
+                </span>
+                <div className="min-w-0 text-[12.5px]">
+                  <div className="flex justify-between gap-2">
+                    <b className="truncate font-medium text-ink">{m.to}</b>
+                    <span className="shrink-0 text-muted">{m.at.slice(11) || m.at.slice(5)}</span>
+                  </div>
+                  <div className="mt-0.5 line-clamp-2 text-muted">{m.text}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Topbar({ onSearch }: { onSearch: () => void }) {
+  const { lang, setLang, theme, setTheme, setSidebar } = useUi();
+  const reset = useDb((s) => s.reset);
+  const t = useT();
+  const cur = useCurrentNav();
+  return (
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-card/85 backdrop-blur-md">
+      <div className="mx-auto flex h-[60px] max-w-[1440px] items-center gap-2 px-4 sm:px-6">
+        <button className="grid h-9 w-9 place-items-center rounded-lg text-ink-2 hover:bg-card-3 lg:hidden" onClick={() => setSidebar(true)} aria-label="Open menu">
+          <Menu size={20} />
+        </button>
+        <nav className="hidden min-w-0 items-center gap-1.5 whitespace-nowrap text-[13px] sm:flex">
+          <span className="text-muted">{t(cur.group)}</span>
+          <ChevronRight size={14} className="text-muted/70" />
+          <span className="truncate font-medium text-ink">{t(cur.item.label)}</span>
+        </nav>
+        <div className="flex-1" />
+        <button onClick={onSearch} className="hidden h-9 w-56 items-center gap-2 rounded-lg border border-line-strong bg-card-2 px-3 text-[13px] text-muted transition hover:border-brand/40 md:flex">
+          <Search size={15} />
+          <span className="flex-1 text-left">Search modules…</span>
+          <kbd className="rounded border border-line-strong bg-card px-1.5 text-[10.5px]">Ctrl K</kbd>
+        </button>
+        <button onClick={onSearch} className="grid h-9 w-9 place-items-center rounded-lg text-ink-2 hover:bg-card-3 md:hidden" aria-label="Search">
+          <Search size={18} />
+        </button>
+        <div className="hidden h-9 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] text-muted xl:flex">
+          <CalendarDays size={15} /> {fmtDate(DEMO_TODAY)}
+        </div>
+        <div className="mx-1 hidden h-6 w-px bg-line sm:block" />
+        <button onClick={() => setLang(lang === "en" ? "bn" : "en")} className="h-9 rounded-lg px-2.5 text-[12.5px] font-semibold text-ink-2 transition hover:bg-card-3" title="Language / ভাষা">
+          {lang === "en" ? "বাংলা" : "EN"}
+        </button>
+        <button onClick={() => setTheme(theme === "light" ? "dark" : "light")} className="grid h-9 w-9 place-items-center rounded-lg text-ink-2 transition hover:bg-card-3" aria-label="Toggle theme">
+          {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
+        </button>
+        <SmsMenu />
+        <button
+          onClick={() => {
+            if (confirm("Reset all demo data to the starting point?")) reset();
+          }}
+          className="hidden h-9 w-9 place-items-center rounded-lg text-ink-2 transition hover:bg-card-3 md:grid"
+          title={t("Reset demo data")}
+          aria-label={t("Reset demo data")}
+        >
+          <RotateCcw size={17} />
+        </button>
+        <RoleMenu />
+      </div>
+    </header>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* SMS toast preview                                                   */
+/* ------------------------------------------------------------------ */
 function SmsPreview() {
   const sms = useDb((s) => s.sms);
   const first = sms[0]?.id;
@@ -127,97 +410,25 @@ function SmsPreview() {
   }, [first, sms]);
   if (!show) return null;
   return (
-    <div className="no-print fixed bottom-4 right-4 z-[70] w-80 rounded-2xl border border-line bg-card p-3 shadow-2xl">
-      <div className="mb-1 flex items-center gap-2 text-xs text-muted">
-        <MessageSquareText size={14} className="text-brand" /> SMS sent to <b className="text-ink">{show.to}</b>
-        <button className="ml-auto" onClick={() => setShow(null)} aria-label="Close">
+    <div className="animate-in no-print fixed bottom-5 right-5 z-[70] w-[21rem] overflow-hidden rounded-2xl border border-line bg-card shadow-lg">
+      <div className="flex items-center gap-2 border-b border-line bg-card-2 px-4 py-2.5 text-[12px] text-muted">
+        <MessageSquareText size={14} className="text-brand" />
+        SMS delivered to <b className="truncate font-medium text-ink">{show.to}</b>
+        <button className="ml-auto rounded p-0.5 hover:bg-card-3" onClick={() => setShow(null)} aria-label="Dismiss">
           <X size={14} />
         </button>
       </div>
-      <div className="rounded-xl bg-brand-soft p-2.5 text-[13px] leading-snug text-ink">{show.text}</div>
-      <div className="mt-1 text-right text-[11px] text-muted">{show.phone}</div>
+      <div className="p-4">
+        <div className="rounded-2xl rounded-tl-sm bg-brand-soft px-3.5 py-2.5 text-[13px] leading-snug text-ink">{show.text}</div>
+        <div className="mt-1.5 text-right text-[11px] text-muted">{show.phone} · just now</div>
+      </div>
     </div>
   );
 }
 
-function Topbar() {
-  const { role, setRole, lang, setLang, theme, setTheme, setSidebar } = useUi();
-  const reset = useDb((s) => s.reset);
-  const sms = useDb((s) => s.sms);
-  const t = useT();
-  const [smsOpen, setSmsOpen] = useState(false);
-  const person = ROLES.find((r) => r.id === role)!;
-  return (
-    <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-card/90 px-3 backdrop-blur sm:px-5">
-      <button className="rounded-md p-1.5 text-muted hover:bg-card-2 lg:hidden" onClick={() => setSidebar(true)} aria-label="Menu">
-        <Menu size={20} />
-      </button>
-      <div className="hidden min-w-0 flex-1 sm:block">
-        <div className="truncate text-sm font-semibold text-ink">{lang === "bn" ? BRAND.companyBn : BRAND.company}</div>
-        <div className="text-xs text-muted">
-          {t("Today")}: {fmtDate(DEMO_TODAY)} · Capacity {BRAND.capacityTonsPerDay} t/day
-        </div>
-      </div>
-      <div className="flex-1 sm:hidden" />
-      <label className="flex items-center gap-1.5 text-xs text-muted">
-        <span className="hidden md:inline">{t("Viewing as")}</span>
-        <select
-          value={role}
-          onChange={(e) => {
-            setActingRole(e.target.value as Role);
-            setRole(e.target.value as Role);
-          }}
-          className="max-w-[150px] rounded-lg border border-line bg-card px-2 py-1.5 text-sm font-medium text-ink"
-          title={person.person}
-        >
-          {ROLES.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button onClick={() => setLang(lang === "en" ? "bn" : "en")} className="flex items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs font-medium text-ink hover:bg-card-2" title="Language">
-        <Languages size={15} /> {lang === "en" ? "বাংলা" : "EN"}
-      </button>
-      <button onClick={() => setTheme(theme === "light" ? "dark" : "light")} className="rounded-lg border border-line p-1.5 text-ink hover:bg-card-2" aria-label="Theme">
-        {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
-      </button>
-      <div className="relative">
-        <button onClick={() => setSmsOpen((o) => !o)} className="relative rounded-lg border border-line p-1.5 text-ink hover:bg-card-2" aria-label="SMS log">
-          <Bell size={16} />
-          <span className="absolute -right-1 -top-1 rounded-full bg-gold px-1 text-[10px] font-bold text-white">{Math.min(sms.length, 99)}</span>
-        </button>
-        {smsOpen && (
-          <div className="absolute right-0 top-10 z-40 w-80 rounded-xl border border-line bg-card p-2 shadow-xl">
-            <div className="px-2 py-1 text-xs font-semibold text-muted">{t("SMS Log")}</div>
-            <ul className="max-h-80 space-y-1.5 overflow-y-auto">
-              {sms.slice(0, 15).map((m) => (
-                <li key={m.id} className="rounded-lg bg-card-2 p-2 text-xs">
-                  <div className="flex justify-between text-muted">
-                    <b className="truncate text-ink">{m.to}</b>
-                    <span>{m.at.slice(5)}</span>
-                  </div>
-                  <div className="mt-0.5 text-ink/90">{m.text}</div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-      <button
-        onClick={() => {
-          if (confirm("Reset all demo data to the starting point?")) reset();
-        }}
-        className="hidden items-center gap-1 rounded-lg border border-line px-2 py-1.5 text-xs text-muted hover:bg-card-2 hover:text-ink md:flex"
-        title={t("Reset demo data")}
-      >
-        <RotateCcw size={14} /> {t("Reset demo data")}
-      </button>
-    </header>
-  );
-}
-
+/* ------------------------------------------------------------------ */
+/* App shell                                                           */
+/* ------------------------------------------------------------------ */
 export function AppShell({ children }: { children: ReactNode }) {
   // true only on the client: the store lives in localStorage, so render after hydration
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -225,75 +436,79 @@ export function AppShell({ children }: { children: ReactNode }) {
   const lang = useUi((s) => s.lang);
   const open = useUi((s) => s.sidebarOpen);
   const setSidebar = useUi((s) => s.setSidebar);
-  const role = useUi((s) => s.role);
-  const person = ROLES.find((r) => r.id === role)!;
+  const [palette, setPalette] = useState(false);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.lang = lang === "bn" ? "bn" : "en";
   }, [theme, lang]);
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPalette((p) => !p);
+      }
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, []);
 
   if (!mounted)
     return (
       <div className="grid min-h-screen place-items-center bg-bg">
         <div className="flex flex-col items-center gap-3 text-muted">
-          <Wheat className="animate-pulse text-brand" size={36} />
+          <div className="grid h-12 w-12 animate-pulse place-items-center rounded-xl bg-gradient-to-br from-[#34c47c] to-[#0d7a4c] text-white">
+            <Wheat size={24} />
+          </div>
           <span className="text-sm">Loading {BRAND.product}…</span>
         </div>
       </div>
     );
 
   const sidebar = (onNav?: () => void) => (
-    <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center justify-between border-b border-line px-4">
+    <div className="flex h-full flex-col bg-side">
+      <div className="flex h-[60px] items-center justify-between border-b border-side-line px-5">
         <Logo />
         {onNav && (
-          <button onClick={onNav} className="rounded-md p-1 text-muted lg:hidden" aria-label="Close menu">
+          <button onClick={onNav} className="rounded-md p-1 text-side-muted hover:text-white lg:hidden" aria-label="Close menu">
             <X size={18} />
           </button>
         )}
       </div>
       <SidebarNav onNavigate={onNav} />
-      <div className="border-t border-line p-3">
-        <div className="flex items-center gap-2.5 rounded-lg bg-card-2 p-2">
-          <div className="grid h-8 w-8 place-items-center rounded-full bg-gold-soft text-xs font-bold text-gold">
-            {person.person.split(" ").slice(-2).map((x) => x[0]).join("")}
-          </div>
-          <div className="min-w-0 leading-tight">
-            <div className="truncate text-sm font-medium text-ink">{person.person}</div>
-            <div className="text-xs text-muted">{person.label}</div>
-          </div>
-        </div>
-      </div>
+      <SidebarFooter />
     </div>
   );
 
   return (
     <div className="min-h-screen bg-bg">
-      <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-line bg-card lg:block">{sidebar()}</aside>
+      <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-[248px] lg:block">{sidebar()}</aside>
       {open && (
         <div className="no-print fixed inset-0 z-50 lg:hidden" onClick={() => setSidebar(false)}>
-          <div className="absolute inset-0 bg-black/40" />
-          <aside className="absolute inset-y-0 left-0 w-72 bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div className="absolute inset-0 bg-black/50" />
+          <aside className="animate-in absolute inset-y-0 left-0 w-[272px] shadow-lg" onClick={(e) => e.stopPropagation()}>
             {sidebar(() => setSidebar(false))}
           </aside>
         </div>
       )}
-      <div className="lg:pl-64">
-        <Topbar />
-        <main className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6">{children}</main>
+      <div className="lg:pl-[248px]">
+        <Topbar onSearch={() => setPalette(true)} />
+        <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:py-8">{children}</main>
       </div>
+      <CommandPalette open={palette} onClose={() => setPalette(false)} />
       <SmsPreview />
     </div>
   );
 }
 
-/** Print wrapper: renders children in a printable sheet with a Print button. */
+/* ------------------------------------------------------------------ */
+/* Printable documents                                                 */
+/* ------------------------------------------------------------------ */
 export function PrintSheet({ children, hideButton }: { children: ReactNode; hideButton?: boolean }) {
   return (
     <div>
-      <div className="print-area overflow-x-auto rounded-lg border border-line bg-white p-6 text-[13px] text-black">{children}</div>
-      <div className={hideButton ? "hidden" : "no-print mt-3 flex justify-end"}>
-        <button onClick={() => window.print()} className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white">
+      <div className="print-area overflow-x-auto rounded-xl border border-line bg-white p-7 text-[13px] text-black shadow-xs">{children}</div>
+      <div className={hideButton ? "hidden" : "no-print mt-4 flex justify-end"}>
+        <button onClick={() => window.print()} className="inline-flex h-9 items-center rounded-lg bg-brand px-4 text-[13.5px] font-medium text-brand-ink shadow-xs hover:bg-brand-2">
           Print
         </button>
       </div>
@@ -303,18 +518,23 @@ export function PrintSheet({ children, hideButton }: { children: ReactNode; hide
 
 export function DocHeader({ title, no, date }: { title: string; no: string; date: string }) {
   return (
-    <div className="mb-4 flex items-start justify-between border-b-2 border-black pb-3">
-      <div>
-        <div className="text-lg font-bold">{BRAND.company}</div>
-        <div className="text-xs">{BRAND.address}</div>
-        <div className="text-xs">
-          Phone {BRAND.phone} · BIN {BRAND.bin}
+    <div className="mb-5 flex items-start justify-between border-b-2 border-[#0d7a4c] pb-4">
+      <div className="flex items-start gap-3">
+        <div className="grid h-10 w-10 place-items-center rounded-lg bg-[#0d7a4c] text-white">
+          <Wheat size={20} />
+        </div>
+        <div>
+          <div className="text-[17px] font-bold leading-tight">{BRAND.company}</div>
+          <div className="text-[11.5px] text-gray-600">{BRAND.address}</div>
+          <div className="text-[11.5px] text-gray-600">
+            Phone {BRAND.phone} · BIN {BRAND.bin}
+          </div>
         </div>
       </div>
       <div className="text-right">
-        <div className="text-base font-bold uppercase">{title}</div>
-        <div className="text-xs">No: {no}</div>
-        <div className="text-xs">Date: {fmtDate(date)}</div>
+        <div className="text-[15px] font-bold uppercase tracking-wide text-[#0d7a4c]">{title}</div>
+        <div className="text-[11.5px] text-gray-600">No: {no}</div>
+        <div className="text-[11.5px] text-gray-600">Date: {fmtDate(date)}</div>
       </div>
     </div>
   );

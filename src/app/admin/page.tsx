@@ -52,11 +52,11 @@ function UsersRoles() {
   const items = NAV.flatMap((g) => g.items);
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {ROLES.map((r) => {
           const n = items.filter((i) => i.roles.includes(r.id)).length;
           return (
-            <div key={r.id} className="flex items-center gap-3 rounded-xl border border-line bg-card p-3">
+            <div key={r.id} className="flex items-center gap-3 rounded-xl border border-line bg-card p-4 shadow-xs">
               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold-soft text-sm font-bold text-gold">
                 {r.person
                   .split(" ")

@@ -183,15 +183,14 @@ export default function TransportPage() {
         <div className="h-56">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={daily} margin={{ left: -10, right: 8, top: 4 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-              <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--muted)" }} tickLine={false} axisLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: "var(--muted)" }} tickLine={false} axisLine={false} unit=" t" />
+              <CartesianGrid stroke="var(--grid)" vertical={false} />
+              <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--axis)" }} tickLine={false} axisLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: "var(--axis)" }} tickLine={false} axisLine={false} unit=" t" />
               <Tooltip
-                contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
-                labelStyle={{ color: "var(--text)" }}
+                contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 10, fontSize: 12.5, boxShadow: "var(--shadow-lg)", padding: "8px 12px" }} labelStyle={{ color: "var(--text)", fontWeight: 600, marginBottom: 4 }} itemStyle={{ color: "var(--text-2)" }} cursor={{ fill: "var(--card-3)", opacity: 0.6 }}
                 formatter={(v, name) => (name === "tonnes" ? [`${v} t`, t("Tonnes")] : [tk(Number(v)), t("Freight")])}
               />
-              <Bar dataKey="tonnes" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+              <Bar maxBarSize={24} dataKey="tonnes" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

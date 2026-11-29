@@ -2,69 +2,134 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* ------------------------------------------------------------------
+   DhanERP design tokens
+   Neutral cool surfaces, one emerald accent, gold reserved for "impact",
+   status colours reserved for state. Chart series use the validated
+   categorical palette (dataviz reference instance).
+------------------------------------------------------------------- */
 :root {
-  --bg: #f5f6f1;
+  --bg: #f4f6f5;
   --card: #ffffff;
-  --card-2: #f9faf6;
-  --border: #e3e6dc;
-  --text: #17201a;
-  --muted: #5d6a60;
-  --brand: #14532d;
-  --brand-2: #1f7a45;
-  --brand-soft: #e7f3ea;
-  --gold: #b7791f;
-  --gold-soft: #fbf1dc;
-  --danger: #b42318;
-  --danger-soft: #fdecea;
-  --warn: #b54708;
-  --warn-soft: #fef0e1;
-  --ok: #067647;
-  --ok-soft: #e3f6ec;
-  --info: #175cd3;
-  --info-soft: #e8f0fd;
-  --chart-1: #1f7a45;
-  --chart-2: #c8922a;
-  --chart-3: #3b82f6;
-  --chart-4: #8b5cf6;
-  --chart-5: #94a3b8;
+  --card-2: #f7f9f8;
+  --card-3: #eef2f0;
+  --border: #e3e8e5;
+  --border-strong: #d2d9d5;
+  --text: #0f1a14;
+  --text-2: #3d4a43;
+  --muted: #6b7a72;
+
+  --brand: #0d7a4c;
+  --brand-2: #0a6640;
+  --brand-ink: #ffffff;
+  --brand-soft: #e7f4ed;
+  --brand-ring: rgba(13, 122, 76, 0.22);
+
+  --gold: #a8690c;
+  --gold-2: #c98a1e;
+  --gold-soft: #fbf3e2;
+
+  --danger: #c4322f;
+  --danger-soft: #fdecec;
+  --warn: #b25b05;
+  --warn-soft: #fff3e3;
+  --ok: #0b7a3b;
+  --ok-soft: #e5f5ec;
+  --info: #2160c4;
+  --info-soft: #e9f0fc;
+
+  /* sidebar (dark in both themes) */
+  --side: #0c1d15;
+  --side-2: #12291e;
+  --side-border: #1c3528;
+  --side-text: #c4d3cb;
+  --side-muted: #7e968a;
+  --side-active: #4ade80;
+
+  /* charts: validated categorical slots, light surface #ffffff */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --series-5: #e87ba4;
+  --grid: #edf0ee;
+  --axis: #8a978f;
+  --critical: #d03b3b;
+
+  /* legacy aliases used by module pages */
+  --chart-1: var(--series-1);
+  --chart-2: var(--series-2);
+  --chart-3: var(--series-3);
+  --chart-4: var(--series-4);
+  --chart-5: #a3b0a8;
+
+  --shadow-xs: 0 1px 2px rgba(15, 26, 20, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 26, 20, 0.06), 0 1px 2px rgba(15, 26, 20, 0.04);
+  --shadow-lg: 0 16px 40px -12px rgba(15, 26, 20, 0.22), 0 4px 12px -4px rgba(15, 26, 20, 0.08);
 }
 
 [data-theme="dark"] {
-  --bg: #0e1410;
-  --card: #151d18;
-  --card-2: #1a241e;
-  --border: #26322b;
-  --text: #e7ece8;
-  --muted: #98a59c;
-  --brand: #4ade80;
-  --brand-2: #34c26b;
-  --brand-soft: #173022;
-  --gold: #e0b052;
-  --gold-soft: #33290f;
-  --danger: #f97066;
-  --danger-soft: #3a1714;
-  --warn: #fdb022;
-  --warn-soft: #3a2a10;
-  --ok: #47cd89;
-  --ok-soft: #12301f;
-  --info: #84adff;
-  --info-soft: #162447;
-  --chart-1: #47cd89;
-  --chart-2: #e0b052;
-  --chart-3: #84adff;
-  --chart-4: #b692f6;
-  --chart-5: #64748b;
+  --bg: #0a0f0c;
+  --card: #121916;
+  --card-2: #161f1b;
+  --card-3: #1c2722;
+  --border: #223029;
+  --border-strong: #2d3d35;
+  --text: #e8eeea;
+  --text-2: #bccac2;
+  --muted: #8a9a91;
+
+  --brand: #34c47c;
+  --brand-2: #4ad18c;
+  --brand-ink: #04140b;
+  --brand-soft: #12301f;
+  --brand-ring: rgba(52, 196, 124, 0.28);
+
+  --gold: #e3ac4d;
+  --gold-2: #e3ac4d;
+  --gold-soft: #2b2312;
+
+  --danger: #f2706b;
+  --danger-soft: #361816;
+  --warn: #f5a742;
+  --warn-soft: #33240f;
+  --ok: #4bd08a;
+  --ok-soft: #10301e;
+  --info: #7fa9f5;
+  --info-soft: #172443;
+
+  --side: #070d0a;
+  --side-2: #0e1813;
+  --side-border: #17251e;
+
+  /* charts: dark steps of the same slots, validated on surface #121916 */
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --series-5: #d55181;
+  --grid: #1d2823;
+  --axis: #7d8c84;
+  --chart-5: #5d6b64;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 48px -12px rgba(0, 0, 0, 0.6);
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-card: var(--card);
   --color-card-2: var(--card-2);
+  --color-card-3: var(--card-3);
   --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
   --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
   --color-muted: var(--muted);
   --color-brand: var(--brand);
   --color-brand-2: var(--brand-2);
+  --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
@@ -76,7 +141,16 @@
   --color-ok-soft: var(--ok-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
-  --font-sans: var(--font-inter), var(--font-bangla), system-ui, sans-serif;
+  --color-side: var(--side);
+  --color-side-2: var(--side-2);
+  --color-side-line: var(--side-border);
+  --color-side-ink: var(--side-text);
+  --color-side-muted: var(--side-muted);
+  --color-side-active: var(--side-active);
+  --font-sans: var(--font-inter), var(--font-bangla), ui-sans-serif, system-ui, sans-serif;
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-lg: var(--shadow-lg);
 }
 
 html,
@@ -87,11 +161,37 @@ body {
 
 body {
   font-family: var(--font-sans);
-  font-feature-settings: "tnum" 1;
+  font-size: 14px;
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
 }
 
 .num {
   font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--brand-soft);
+}
+
+/* Recharts: keep text in ink tokens */
+.recharts-text,
+.recharts-cartesian-axis-tick-value {
+  fill: var(--axis);
+}
+.recharts-legend-item-text {
+  color: var(--text-2) !important;
 }
 
 /* Printing: only the print area */
@@ -109,6 +209,7 @@ body {
     padding: 24px;
     background: white;
     color: black;
+    border: 0 !important;
   }
   .no-print {
     display: none !important;
@@ -116,10 +217,33 @@ body {
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 8px;
+  background: var(--border-strong);
+  border-radius: 10px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+.side-scroll::-webkit-scrollbar-thumb {
+  background: var(--side-border);
+  background-clip: content-box;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-in {
+  animation: fade-in 0.18s ease-out;
 }

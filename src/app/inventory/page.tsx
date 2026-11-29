@@ -2,7 +2,7 @@
 
 import { ArrowLeftRight, Warehouse } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { SERIES, SegmentedBar } from "@/components/charts";
 import { Badge, Button, Card, Field, Input, Modal, PageHeader, Progress, Select, Stat, Table, Tabs, Toast } from "@/components/ui";
 import { stockSummary } from "@/lib/calc";
 import { DEMO_TODAY } from "@/lib/config";
@@ -125,24 +125,15 @@ export default function InventoryPage() {
       )}
       {tab === "items" && (
         <div className="grid gap-4 xl:grid-cols-3">
-          <Card title="Stock value mix">
-            <div className="h-64">
-              <ResponsiveContainer>
-                <PieChart>
-                  <Pie data={[{ n: "Paddy", v: sum.paddyVal }, { n: "Rice", v: sum.riceVal }, { n: "By-products", v: sum.byVal }]} dataKey="v" nameKey="n" innerRadius={55} outerRadius={90} paddingAngle={2}>
-                    {["var(--chart-2)", "var(--chart-1)", "var(--chart-5)"].map((c) => (
-                      <Cell key={c} fill={c} />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={(v) => tkShort(Number(v))} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="flex justify-center gap-4 text-xs text-muted">
-              <span>■ <span style={{ color: "var(--chart-2)" }}>Paddy</span></span>
-              <span>■ <span style={{ color: "var(--chart-1)" }}>Rice</span></span>
-              <span>■ <span style={{ color: "var(--chart-5)" }}>By-products</span></span>
-            </div>
+          <Card title="Stock value mix" subtitle="Share of total stock value">
+            <SegmentedBar
+              format={tkShort}
+              parts={[
+                { label: "Paddy (at cost)", value: sum.paddyVal, color: SERIES[0] },
+                { label: "Finished rice (at market)", value: sum.riceVal, color: SERIES[1] },
+                { label: "By-products", value: sum.byVal, color: SERIES[2] },
+              ]}
+            />
           </Card>
           <Card className="xl:col-span-2" pad={false}>
             <Table

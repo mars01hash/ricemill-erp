@@ -156,14 +156,14 @@ export default function MaintenancePage() {
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={util.series} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: "var(--muted)" }} tickLine={false} axisLine={{ stroke: "var(--border)" }} minTickGap={16} />
-                <YAxis tick={{ fontSize: 11, fill: "var(--muted)" }} tickLine={false} axisLine={false} width={48} domain={["auto", "auto"]} />
+                <CartesianGrid stroke="var(--grid)" vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: "var(--axis)" }} tickLine={false} axisLine={false} minTickGap={16} />
+                <YAxis tick={{ fontSize: 11, fill: "var(--axis)" }} tickLine={false} axisLine={false} width={48} domain={["auto", "auto"]} />
                 <Tooltip
-                  contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12, color: "var(--text)" }}
+                  contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 10, fontSize: 12.5, boxShadow: "var(--shadow-lg)", padding: "8px 12px" }} labelStyle={{ color: "var(--text)", fontWeight: 600, marginBottom: 4 }} itemStyle={{ color: "var(--text-2)" }} cursor={{ stroke: "var(--axis)", strokeWidth: 1 }}
                   formatter={(v) => [tk(Number(v)), "Energy ৳/t"]}
                 />
-                <Line type="monotone" dataKey="costPerTon" stroke="var(--chart-1)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                <Line type="monotone" dataKey="costPerTon" stroke="var(--chart-1)" strokeWidth={2} dot={false} activeDot={{ r: 5, strokeWidth: 2, stroke: "var(--card)" }} />
               </LineChart>
             </ResponsiveContainer>
           </div>

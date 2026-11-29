@@ -2,7 +2,8 @@
 
 import { Banknote, Building2, Info, Landmark, Smartphone, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ChartTooltip, Legend as ChartLegend, SERIES, axisProps, barProps, gridProps } from "@/components/charts";
 import { type DayBookEntry, EXPENSE_HEAD_LABEL, METHOD_LABEL, StmtRow, adjustedPL, dayBook } from "@/components/finance-common";
 import { Badge, Card, Input, PageHeader, Progress, Select, Stat, Table, Tabs } from "@/components/ui";
 import { monthly, dailyStats, stockSummary } from "@/lib/calc";
@@ -66,9 +67,9 @@ function Overview({ db }: DbProp) {
     () =>
       monthly(dailyStats(db)).map((x) => ({
         month: monthLabel(x.date),
-        Sales: Math.round((x.salesValue + x.byproductSales) / 1e5) / 10,
-        Collections: Math.round(x.collections / 1e5) / 10,
-        "Paddy purchase": Math.round(x.paddyCost / 1e5) / 10,
+        Sales: Number(((x.salesValue + x.byproductSales) / 1e7).toFixed(2)),
+        Purchase: Number((x.paddyCost / 1e7).toFixed(2)),
+        Collections: Number((x.collections / 1e7).toFixed(2)),
       })),
     [db],
   );
@@ -115,18 +116,22 @@ function Overview({ db }: DbProp) {
             </div>
           </div>
         </Card>
-        <Card title={t("Monthly sales, collections & purchases (৳ lakh)")} className="lg:col-span-2">
+        <Card
+          title={t("Sales, purchases & collections")}
+          subtitle="Monthly, ৳ crore"
+          className="lg:col-span-2"
+          actions={<ChartLegend items={[{ label: "Sales", color: SERIES[0] }, { label: "Paddy purchase", color: SERIES[1] }, { label: "Collections", color: SERIES[2] }]} />}
+        >
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chart} margin={{ left: -10, right: 8, top: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: "var(--muted)" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: "var(--muted)" }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} formatter={(v) => `৳${v} L`} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="Sales" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Collections" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Paddy purchase" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
+              <BarChart data={chart} barGap={2} margin={{ left: -8, right: 4, top: 8 }}>
+                <CartesianGrid {...gridProps} />
+                <XAxis dataKey="month" {...axisProps} dy={6} />
+                <YAxis {...axisProps} width={44} tickFormatter={(v) => `${v} Cr`} />
+                <Tooltip cursor={{ fill: "var(--card-3)", opacity: 0.6 }} content={<ChartTooltip format={(v) => `৳${v.toFixed(2)} Cr`} />} />
+                <Bar dataKey="Sales" fill={SERIES[0]} {...barProps} />
+                <Bar dataKey="Purchase" name="Paddy purchase" fill={SERIES[1]} {...barProps} />
+                <Bar dataKey="Collections" fill={SERIES[2]} {...barProps} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -82,11 +82,11 @@ export default function LeakagePage() {
             <div className="h-56">
               <ResponsiveContainer>
                 <BarChart data={shiftData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="shift" tick={{ fill: "var(--muted)", fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: "var(--muted)", fontSize: 11 }} axisLine={false} tickLine={false} width={40} />
-                  <Tooltip formatter={(v) => `৳${v}k`} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
-                  <Bar dataKey="loss" fill="var(--danger)" radius={[4, 4, 0, 0]} />
+                  <CartesianGrid stroke="var(--grid)" vertical={false} />
+                  <XAxis dataKey="shift" tick={{ fill: "var(--axis)", fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: "var(--axis)", fontSize: 11 }} axisLine={false} tickLine={false} width={40} />
+                  <Tooltip formatter={(v) => `৳${v}k`} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 10, fontSize: 12.5, boxShadow: "var(--shadow-lg)", padding: "8px 12px" }} labelStyle={{ color: "var(--text)", fontWeight: 600, marginBottom: 4 }} itemStyle={{ color: "var(--text-2)" }} cursor={{ fill: "var(--card-3)", opacity: 0.6 }} />
+                  <Bar maxBarSize={24} dataKey="loss" name="Estimated loss" fill="var(--series-1)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

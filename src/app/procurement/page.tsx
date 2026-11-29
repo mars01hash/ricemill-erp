@@ -84,11 +84,11 @@ export default function ProcurementPage() {
             <div className="h-72">
               <ResponsiveContainer>
                 <BarChart data={d.varRows} layout="vertical" margin={{ left: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
-                  <XAxis type="number" tick={{ fill: "var(--muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis type="category" dataKey="name" tick={{ fill: "var(--muted)", fontSize: 12 }} axisLine={false} tickLine={false} width={80} />
-                  <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
-                  <Bar dataKey="maund" fill="var(--chart-1)" radius={[0, 4, 4, 0]} name="Maund" />
+                  <CartesianGrid stroke="var(--grid)" horizontal={false} />
+                  <XAxis type="number" tick={{ fill: "var(--axis)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis type="category" dataKey="name" tick={{ fill: "var(--axis)", fontSize: 12 }} axisLine={false} tickLine={false} width={80} />
+                  <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 10, fontSize: 12.5, boxShadow: "var(--shadow-lg)", padding: "8px 12px" }} labelStyle={{ color: "var(--text)", fontWeight: 600, marginBottom: 4 }} itemStyle={{ color: "var(--text-2)" }} cursor={{ fill: "var(--card-3)", opacity: 0.6 }} />
+                  <Bar maxBarSize={24} dataKey="maund" fill="var(--chart-1)" radius={[0, 4, 4, 0]} name="Maund" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
