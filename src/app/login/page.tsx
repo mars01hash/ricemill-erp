@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { TechBeezLogo } from "@/components/logo";
 import { Button, Field, Input } from "@/components/ui";
 import { takeFlash, useAuth } from "@/lib/auth";
+import { IMG, photoCredit } from "@/lib/images";
 import { BRAND, DEMO_TODAY } from "@/lib/config";
 import { ROLES } from "@/lib/nav";
 import { useUi } from "@/lib/store";
@@ -60,10 +62,9 @@ export default function LoginPage() {
       <aside className="relative hidden overflow-hidden bg-[#0f1d33] text-white lg:flex lg:flex-col">
         <div className="pointer-events-none absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-[#4f5ef0]/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-40 right-0 h-[30rem] w-[30rem] rounded-full bg-[#2563eb]/20 blur-3xl" />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{ backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)", backgroundSize: "44px 44px" }}
-        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={IMG.login} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-60 mix-blend-luminosity" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0f1d33]/60 via-[#0f1d33]/70 to-[#0f1d33]/95" />
         <div className="relative flex flex-1 flex-col justify-between p-12 xl:p-16">
           <TechBeezLogo onDark size="lg" />
 
@@ -79,9 +80,14 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <p className="text-[12.5px] text-[#8193b3]">
-            © {DEMO_TODAY.slice(0, 4)} <span className="font-semibold text-[#c5d0e4]">TechBeez Technology, USA</span>. All rights reserved.
-          </p>
+          <div className="flex items-end justify-between gap-4 text-[12.5px] text-[#8193b3]">
+            <p>
+              © {DEMO_TODAY.slice(0, 4)} <span className="font-semibold text-[#c5d0e4]">TechBeez Technology, USA</span>. All rights reserved.
+            </p>
+            <Link prefetch={false} href="/credits/" className="shrink-0 text-[11px] text-[#8193b3] hover:text-white hover:underline">
+              {photoCredit(IMG.login)}
+            </Link>
+          </div>
         </div>
       </aside>
 

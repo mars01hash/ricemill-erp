@@ -535,15 +535,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const onLogin = path.startsWith("/login");
+  const isPublic = onLogin || path.startsWith("/credits");
   const [palette, setPalette] = useState(false);
   useEffect(() => {
     if (!mounted) return;
-    if (!authed && !onLogin) {
+    if (!authed && !isPublic) {
       if (session) logout("expired");
       router.replace("/login");
     }
     if (authed && onLogin) router.replace("/");
-  }, [mounted, authed, onLogin, router, session, logout]);
+  }, [mounted, authed, onLogin, isPublic, router, session, logout]);
   // session expiry while the app is open
   useEffect(() => {
     if (!session) return;
@@ -570,7 +571,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", h);
   }, []);
 
-  if (mounted && onLogin) return <>{children}</>;
+  if (mounted && isPublic) return <>{children}</>;
   if (!mounted || !authed)
     return (
       <div className="grid min-h-screen place-items-center bg-bg">
@@ -629,6 +630,9 @@ function AppFooter() {
         <span>
           © {DEMO_TODAY.slice(0, 4)} <span className="font-semibold text-ink">TechBeez Technology, USA</span>. All rights reserved.
         </span>
+        <Link prefetch={false} href="/credits/" className="ml-auto text-[12px] text-muted hover:text-ink hover:underline">
+          Image credits
+        </Link>
       </div>
     </footer>
   );

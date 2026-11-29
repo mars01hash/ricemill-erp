@@ -382,3 +382,22 @@ export function SectionLabel({ children, action }: { children: ReactNode; action
     </div>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Photo banner (page context strip)                                   */
+/* ------------------------------------------------------------------ */
+export function PageBanner({ src, alt, eyebrow, title, children, credit }: { src: string; alt: string; eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; credit?: string }) {
+  return (
+    <section className="relative mb-6 overflow-hidden rounded-xl border border-line bg-[#0f1d33] shadow-xs">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0f1d33]/95 via-[#0f1d33]/75 to-[#0f1d33]/10" />
+      <div className="relative flex min-h-[148px] flex-col justify-center px-6 py-5 sm:min-h-[164px] sm:px-8">
+        {eyebrow && <div className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#8fb0ff]">{eyebrow}</div>}
+        <div className="mt-1.5 max-w-xl text-[19px] font-semibold leading-snug tracking-tight text-white sm:text-[21px]">{title}</div>
+        {children && <div className="mt-2 max-w-xl text-[13px] leading-relaxed text-[#c5d0e4]">{children}</div>}
+      </div>
+      {credit && <div className="absolute bottom-1.5 right-2.5 text-[10px] text-white/55">{credit}</div>}
+    </section>
+  );
+}

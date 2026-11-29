@@ -3,11 +3,12 @@
 import { Warehouse } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SERIES, SegmentedBar } from "@/components/charts";
-import { Badge, Button, Card, Field, Input, Modal, PageHeader, Progress, Select, Stat, Table, Tabs, Toast } from "@/components/ui";
+import { Badge, Button, Card, Field, Input, Modal, PageHeader, Progress, Select, Stat, Table, Tabs, Toast, PageBanner } from "@/components/ui";
 import { stockSummary } from "@/lib/calc";
 import { DEMO_TODAY } from "@/lib/config";
 import { BYPRODUCT_RATES, itemLabel, itemRate, priceFactor } from "@/lib/domain";
 import { useT } from "@/lib/i18n";
+import { IMG, photoCredit } from "@/lib/images";
 import { useDb } from "@/lib/store";
 import { daysBetween, fmtDate, kg, maund, num, tk, tkShort, tons } from "@/lib/util";
 
@@ -73,6 +74,15 @@ export default function InventoryPage() {
           </Button>
         }
       />
+      <PageBanner
+        src={IMG.godown}
+        alt="Paddy drying with jute sacks stacked in the godown shed"
+        credit={photoCredit(IMG.godown)}
+        eyebrow={`${db.godowns.length} godowns · Kalurghat, Chattogram`}
+        title="Every sack accounted for, from the chatal yard to the depot"
+      >
+        {tons(sum.paddyKg, 0)} of paddy and {tons(sum.riceKg, 0)} of rice in stock, worth {tkShort(sum.total)} at today&apos;s rates.
+      </PageBanner>
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Total stock value" value={tkShort(sum.total)} icon={<Warehouse size={16} />} />
         <Stat label="Paddy" value={tons(sum.paddyKg, 0)} sub={`${maund(sum.paddyKg)} · ${tkShort(sum.paddyVal)}`} />
@@ -140,7 +150,21 @@ export default function InventoryPage() {
               rows={items}
               rowKey={(r) => r.item}
               cols={[
-                { key: "i", header: "Item", cell: (r) => <span className="font-medium">{itemLabel(r.item, db.varieties)}</span> },
+                {
+                  key: "i",
+                  header: "Item",
+                  cell: (r) => (
+                    <div className="flex items-center gap-3">
+                      {r.kind === "rice" || r.kind === "paddy" ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={r.kind === "rice" ? IMG.thumbRice : IMG.thumbPaddy} alt="" className="h-8 w-8 shrink-0 rounded-md object-cover ring-1 ring-line" />
+                      ) : (
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-card-3 text-[10.5px] font-semibold uppercase text-muted">{r.item.slice(0, 2)}</span>
+                      )}
+                      <span className="font-medium">{itemLabel(r.item, db.varieties)}</span>
+                    </div>
+                  ),
+                },
                 { key: "k", header: "Kind", cell: (r) => <Badge tone={r.kind === "paddy" ? "gold" : r.kind === "rice" ? "brand" : "neutral"}>{r.kind === "paddy" ? "paddy" : r.kind === "rice" ? "rice" : "by-product"}</Badge> },
                 { key: "q", header: "Qty", align: "right", cell: (r) => kg(r.kg) },
                 { key: "m", header: "Maund", align: "right", cell: (r) => num(r.kg / 40) },

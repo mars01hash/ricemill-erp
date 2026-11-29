@@ -3,10 +3,11 @@
 import { AlertOctagon, CheckCircle2, Droplets, FlaskConical, Plus, Ruler } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { Callout, Pills, n } from "@/components/commercial-ui";
-import { Badge, Button, Card, Field, Input, Modal, PageHeader, Select, Stat, Table, Toast, type Col } from "@/components/ui";
+import { Badge, Button, Card, Field, Input, Modal, PageHeader, Select, Stat, Table, Toast, type Col, PageBanner } from "@/components/ui";
 import { DEMO_TODAY } from "@/lib/config";
 import { STD_DUST, STD_MOISTURE, paddyDeduction } from "@/lib/domain";
 import { useT } from "@/lib/i18n";
+import { IMG, photoCredit } from "@/lib/images";
 import { useDb } from "@/lib/store";
 import type { QcTest } from "@/lib/types";
 import { cn, fmtDate, kg, pct } from "@/lib/util";
@@ -131,6 +132,15 @@ export default function QcPage() {
           </Button>
         }
       />
+      <PageBanner
+        src={IMG.drying}
+        alt="Workers spreading paddy to dry on a chatal yard"
+        credit={photoCredit(IMG.drying)}
+        eyebrow={`Moisture standard ${STD_MOISTURE}% · dust ${STD_DUST}%`}
+        title="Paddy is dried and tested before it is priced"
+      >
+        Every truck is tested at the gate. Deductions follow the standard table, print on the weighbridge slip and reach the supplier by SMS.
+      </PageBanner>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t("Avg moisture")} value={pct(agg.paddyMoist)} sub={`${t("Paddy")} · ${t("rice")} ${pct(agg.riceMoist)}`} icon={<Droplets size={16} />} tone="info" />

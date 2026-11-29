@@ -9,6 +9,7 @@ import { Badge, Card, Delta, PageHeader, Stat, Table } from "@/components/ui";
 import { batchEconomics, dailyStats, drawingPower, leakageItems, monthly, stockSummary } from "@/lib/calc";
 import { DEMO_TODAY } from "@/lib/config";
 import { useT } from "@/lib/i18n";
+import { IMG } from "@/lib/images";
 import { ROLES } from "@/lib/nav";
 import { useDb, useUi } from "@/lib/store";
 import { addDays, cn, daysBetween, fmtDate, fmtDay, maund, monthLabel, pct, tk, tkShort, tons } from "@/lib/util";
@@ -120,6 +121,9 @@ function OwnerDashboard() {
 
       {/* Impact hero */}
       <section className="relative overflow-hidden rounded-2xl border border-[#22345a] bg-[#0f1d33] text-white shadow-sm">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={IMG.dashboard} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.45] mix-blend-luminosity" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0f1d33]/90 via-[#0f1d33]/70 to-[#0f1d33]/35" />
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#4f5ef0]/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-[#2f6bf5]/15 blur-3xl" />
         <div className="relative flex flex-col gap-1 px-6 pt-5 sm:flex-row sm:items-center sm:justify-between">
@@ -129,7 +133,7 @@ function OwnerDashboard() {
           </div>
           <span className="text-[12.5px] text-[#a3b1cc]">{B("What TB-ERP caught and controlled · November 2026", "টিবি-ইআরপি যা ধরেছে ও নিয়ন্ত্রণ করেছে · নভেম্বর ২০২৬")}</span>
         </div>
-        <div className="relative grid grid-cols-2 gap-px bg-white/[0.06] lg:grid-cols-4 [&>*]:bg-[#0f1d33]">
+        <div className="relative grid grid-cols-2 gap-px bg-white/[0.06] lg:grid-cols-4 [&>*]:bg-[#0f1d33]/55">
           <ImpactTile label={t("Leakage flagged")} value={tkShort(d.leakMonth.reduce((a, l) => a + l.amount, 0))} sub={B(`${d.leakMonth.length} cases: yield, tare, godown`, `${d.leakMonth.length}টি ঘটনা: উৎপাদন, ওজন, গুদাম`)} href="/leakage/" />
           <ImpactTile label={t("Dues recovered")} value={tkShort(d.collectedMonth)} sub={B("Collections with SMS reminders", "এসএমএস তাগাদাসহ আদায়")} href="/collections/" />
           <ImpactTile label={t("Cheques due this week")} value={tkShort(d.chqWeek.reduce((a, c) => a + c.amount, 0))} sub={B(`${d.chqWeek.length} post-dated cheques to deposit`, `${d.chqWeek.length}টি অগ্রিম তারিখের চেক`)} href="/cheques/" />
@@ -324,7 +328,7 @@ function OwnerDashboard() {
 
 function ImpactTile({ label, value, sub, href }: { label: string; value: string; sub: string; href: string }) {
   return (
-    <Link prefetch={false} href={href} className="group block px-6 py-5 transition hover:bg-[#16264a]">
+    <Link prefetch={false} href={href} className="group block px-6 py-5 transition hover:bg-[#16264a]/80">
       <div className="text-[12.5px] font-medium text-[#a3b1cc]">{label}</div>
       <div className="num mt-2 text-[28px] font-semibold leading-none tracking-tight text-white">{value}</div>
       <div className="mt-2 flex items-center gap-1 text-[12px] text-[#a3b1cc]">

@@ -2,11 +2,12 @@
 
 import { Check, Factory, Flame, Plus, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Select, Stat, Table, Toast } from "@/components/ui";
+import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Select, Stat, Table, Toast, PageBanner } from "@/components/ui";
 import { batchEconomics } from "@/lib/calc";
 import { DEMO_TODAY, KG_PER_MAUND } from "@/lib/config";
 import { PROC, STD_SHARES } from "@/lib/domain";
 import { useT } from "@/lib/i18n";
+import { IMG, photoCredit } from "@/lib/images";
 import { useDb } from "@/lib/store";
 import { BATCH_STAGES, type Batch, type BatchStage, type Process } from "@/lib/types";
 import { addDays, cn, fmtDate, fmtDay, kg, maund, num, pct, tk, tons } from "@/lib/util";
@@ -54,6 +55,15 @@ export default function ProductionPage() {
           </Button>
         }
       />
+      <PageBanner
+        src={IMG.millYard}
+        alt="Workers turning paddy at a parboiling rice mill with boiler chimney"
+        credit={photoCredit(IMG.millYard)}
+        eyebrow="Parboiling line · husk-fired boiler 4 TPH"
+        title="Soak, steam, dry, mill, sort: every batch traced from paddy lot to bag"
+      >
+        {d.done.length} batches and {tons(d.paddy, 0)} of paddy milled in the last 30 days, each with its own yield and profit.
+      </PageBanner>
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Paddy milled (30d)" value={tons(d.paddy, 0)} sub={`${d.done.length} batches · ${maund(d.paddy)}`} icon={<Factory size={16} />} />
         <Stat label="Head rice yield (30d)" value={pct((d.rice / d.paddy) * 100)} sub={`${d.flagged} batches flagged low`} tone="gold" />
