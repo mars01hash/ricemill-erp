@@ -508,7 +508,7 @@ export const useDb = create<Db>()(
       };
     },
     {
-      name: "dhanerp-db-v5",
+      name: "dhanerp-db-v6",
       storage: createJSONStorage(() => localStorage),
       version: 1,
       partialize: (s) => {

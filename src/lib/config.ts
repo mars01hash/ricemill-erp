@@ -11,6 +11,12 @@ export const BRAND = {
   capacityTonsPerDay: 110,
 };
 
+/** Corporate income tax, non-listed company (Bangladesh, FY 2026-27). */
+export const TAX_RATE = 0.275;
+/** Bangladesh fiscal year runs July to June. */
+export const FY_START = "2026-07-01";
+export const FY_LABEL = "FY 2026-27";
+
 export const KG_PER_MAUND = 40;
 
 // Demo "today". Seed data runs up to this date.

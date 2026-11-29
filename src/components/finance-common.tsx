@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { dailyStats, periodPL } from "@/lib/calc";
+import { TAX_RATE } from "@/lib/config";
 import type { DbState } from "@/lib/seed";
 import type { Expense, PayMethod, Payment } from "@/lib/types";
 import { cn, fmtDate, kg, maund, num, pct, tk } from "@/lib/util";
@@ -121,7 +122,12 @@ export function adjustedPL(db: DbState, from: string, to: string) {
   const costPerKgRice = riceOut ? (p.paddyConsumed + p.processing - p.bySales) / riceOut : 0;
   const stockChange = Math.round((riceOut - salesKg) * costPerKgRice);
   const overheads = p.salary + p.interest + p.maintenance + p.transport + p.admin + p.depreciation;
-  return { ...p, riceOut, salesKg, costPerKgRice, stockChange, overheads, gross: p.gross + stockChange, net: p.net + stockChange };
+  const opex = overheads - p.interest;
+  const gross = p.gross + stockChange;
+  const ebit = gross - opex;
+  const pbt = p.net + stockChange;
+  const tax = Math.round(Math.max(0, pbt) * TAX_RATE);
+  return { ...p, riceOut, salesKg, costPerKgRice, stockChange, overheads, opex, gross, ebit, pbt, tax, pat: pbt - tax, net: pbt };
 }
 
 // ---------- generic report data ----------
@@ -253,7 +259,7 @@ export function SignatureLines({ names }: { names: string[] }) {
 export function StmtRow({ label, values, strong, indent, negative, tone }: { label: ReactNode; values: number[]; strong?: boolean; indent?: boolean; negative?: boolean; tone?: "ok" | "danger" }) {
   return (
     <tr className={cn("border-b border-line/60", strong && "bg-card-2 font-semibold")}>
-      <td className={cn("px-3 py-2 text-ink", indent && "pl-7 text-muted")}>{label}</td>
+      <td className={cn("px-3 py-2.5 text-ink", indent && "pl-8 text-ink-2")}>{label}</td>
       {values.map((v, i) => (
         <td key={i} className={cn("num px-3 py-2 text-right", tone === "ok" && "text-ok", tone === "danger" && "text-danger", !tone && "text-ink")}>
           {negative && v !== 0 ? `(${tk(Math.abs(v))})` : tk(v)}

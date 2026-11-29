@@ -1,6 +1,6 @@
 import { DEMO_TODAY, KG_PER_MAUND } from "./config";
 import { BYPRODUCT_RATES, PROC, itemRate, priceFactor } from "./domain";
-import type { DbState } from "./seed";
+import { type DbState, interestAccrued } from "./seed";
 import type { Customer, DailyStat, SalesOrder } from "./types";
 import { addDays, daysBetween } from "./util";
 
@@ -188,11 +188,15 @@ export function ageing(db: DbState) {
       else if (age <= 90) b.d61_90 += due;
       else b.d90p += due;
     }
-    // balances from before the 60-day detail window are at least 61 days old
+    // balances brought forward from before the detail window: bills raised late in the
+    // previous cycle, aged on the typical 30-120 day collection pattern
     const rest = c.receivable - invTotal;
     if (rest > 0) {
-      b.d61_90 += Math.round(rest * 0.45);
-      b.d90p += rest - Math.round(rest * 0.45);
+      const a = Math.round(rest * 0.45);
+      const b2 = Math.round(rest * 0.35);
+      b.d31_60 += a;
+      b.d61_90 += b2;
+      b.d90p += rest - a - b2;
     }
     return { customer: c, ...b, total: c.receivable };
   });
@@ -231,9 +235,11 @@ export function periodPL(db: DbState, from: string, to: string) {
   const exp = db.expenses.filter((e) => e.date >= from && e.date <= to);
   const opex = (head: string) => exp.filter((e) => e.head === head).reduce((a, e) => a + e.amount, 0);
   const months = Math.max(1, Math.round(stats.length / 30));
-  const salary = opex("salary") || 1_480_000 * months;
-  const interest = opex("interest") || db.loan.monthInterest * months;
-  const maintenance = opex("maintenance");
+  // Days before the detail window have no vouchers: charge them at the standard monthly rate
+  const histMonths = histDays.length / 30;
+  const salary = opex("salary") + Math.round(1_480_000 * histMonths);
+  const interest = db.loan.balanceLog?.length ? interestAccrued(db.loan, from, to) : opex("interest") || db.loan.monthInterest * months;
+  const maintenance = opex("maintenance") + Math.round(95_000 * histMonths);
   const transport = Math.round(sales * 0.004);
   const admin = 380_000 * months;
   const depreciation = Math.round((db.fixedAssets * 0.05) / 12) * months;

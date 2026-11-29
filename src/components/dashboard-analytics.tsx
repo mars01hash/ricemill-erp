@@ -161,7 +161,7 @@ export function MarginTrend({ db, stats }: { db: DbState; stats: Stats }) {
         const next = addDays(from, 32).slice(0, 8) + "01";
         const to = addDays(next, -1) > DEMO_TODAY ? DEMO_TODAY : addDays(next, -1);
         const pl = adjustedPL(db, from, to);
-        return { x: monthLabel(m.date), Gross: Number(((pl.gross / pl.revenue) * 100).toFixed(1)), Net: Number(((pl.net / pl.revenue) * 100).toFixed(1)) };
+        return { x: monthLabel(m.date), Gross: Number(((pl.gross / pl.revenue) * 100).toFixed(1)), Net: Number(((pl.pat / pl.revenue) * 100).toFixed(1)) };
       });
   }, [db, stats]);
   const last = data.at(-1);

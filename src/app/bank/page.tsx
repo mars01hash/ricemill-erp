@@ -9,7 +9,7 @@ import { drawingPower, stockSummary } from "@/lib/calc";
 import { BRAND, DEMO_TODAY, KG_PER_MAUND } from "@/lib/config";
 import { BYPRODUCT_RATES, itemLabel, itemRate, priceFactor } from "@/lib/domain";
 import { useT } from "@/lib/i18n";
-import type { DbState } from "@/lib/seed";
+import { type DbState, interestAccrued } from "@/lib/seed";
 import { useDb } from "@/lib/store";
 import { addDays, fmtDate, maund, monthLabel, num, pct, tk, tkShort } from "@/lib/util";
 
@@ -65,6 +65,7 @@ export default function BankPage() {
   const sanctioned = Math.min(dp.dp, loan.ccLimit);
 
   const interest = useMemo(() => {
+    const loan = db.loan;
     const thisMonth = DEMO_TODAY.slice(0, 7);
     const months: string[] = [];
     let d = thisMonth + "-01";
@@ -72,15 +73,35 @@ export default function BankPage() {
       months.unshift(d.slice(0, 7));
       d = addDays(d, -1).slice(0, 7) + "-01";
     }
+    const log = loan.balanceLog ?? [];
+    const firstLogged = log[0]?.date ?? DEMO_TODAY;
+    const balOn = (d: string) => {
+      let bal = log[0]?.balance ?? loan.outstanding;
+      for (const e of log) {
+        if (e.date > d) break;
+        bal = e.balance;
+      }
+      return bal;
+    };
     return months.map((m) => {
-      const debited = db.expenses.filter((e) => e.head === "interest" && e.date.slice(0, 7) === m).reduce((a, e) => a + e.amount, 0);
-      const days = m === thisMonth ? Number(DEMO_TODAY.slice(8, 10)) : new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0)).getUTCDate();
-      // average balance implied by the bank debit where we have it, otherwise current outstanding
-      const avgBal = debited ? (debited * 1200) / loan.rate : loan.outstanding;
-      const accrued = Math.round((avgBal * loan.rate) / 100 / 365 * days);
-      return { month: m, days, avgBal, accrued, debited, status: m === thisMonth ? "Accruing" : debited ? "Debited" : "Estimated" };
+      const from = m + "-01";
+      const monthEnd = addDays(addDays(from, 32).slice(0, 8) + "01", -1);
+      const to = m === thisMonth ? DEMO_TODAY : monthEnd;
+      let days = 0;
+      let sum = 0;
+      for (let d = from; d <= to; d = addDays(d, 1)) {
+        days++;
+        sum += balOn(d);
+      }
+      const avgBal = sum / Math.max(1, days);
+      const accrued = interestAccrued(loan, from, to);
+      // the bank debits each month's interest on the 5th of the following month
+      const nextMonth = addDays(monthEnd, 1).slice(0, 7);
+      const debited = db.expenses.filter((e) => e.head === "interest" && e.date.slice(0, 7) === nextMonth).reduce((a, e) => a + e.amount, 0);
+      const status = m === thisMonth ? "Accruing" : debited ? "Debited" : to < firstLogged ? "Estimated" : "Due 5th";
+      return { month: m, days, avgBal, accrued, debited, status };
     });
-  }, [db.expenses, loan.outstanding, loan.rate]);
+  }, [db]);
 
   const util = dp.utilisation;
   const tone = util > 95 ? "danger" : util > 80 ? "warn" : "brand";
@@ -100,7 +121,7 @@ export default function BankPage() {
         <Stat label={t("CC limit")} value={tkShort(loan.ccLimit)} sub={`Hypothecation of paddy & rice`} icon={<Building2 size={16} />} />
         <Stat label={t("Outstanding")} value={tkShort(loan.outstanding)} sub={tk(loan.outstanding)} icon={<Gauge size={16} />} tone="warn" />
         <Stat label={t("Drawing power available")} value={tkShort(dp.available)} sub={`DP ${tkShort(dp.dp)} less outstanding`} icon={<ShieldCheck size={16} />} tone={dp.available > 0 ? "ok" : "danger"} />
-        <Stat label={t("Interest this month")} value={tkShort(loan.monthInterest)} sub={`@ ${loan.rate}% p.a.`} icon={<Percent size={16} />} tone="gold" />
+        <Stat label={t("Interest accrued MTD")} value={tkShort(loan.monthInterest)} sub={`@ ${loan.rate}% p.a. on daily balance`} icon={<Percent size={16} />} tone="gold" />
       </div>
 
       <div className="mb-5 grid gap-4 lg:grid-cols-3">
@@ -114,7 +135,7 @@ export default function BankPage() {
               ["Interest rate", `${loan.rate}% p.a.`],
               ["Bank margin", `${loan.marginPct}%`],
               ["Outstanding", tk(loan.outstanding)],
-              ["Month interest", tk(loan.monthInterest)],
+              ["Interest accrued MTD", tk(loan.monthInterest)],
               ["Limit headroom", tk(loan.ccLimit - loan.outstanding)],
             ]}
           />
@@ -173,7 +194,7 @@ export default function BankPage() {
             { key: "r", header: t("Rate"), align: "right", cell: () => `${loan.rate}%` },
             { key: "a", header: t("Interest accrued"), align: "right", cell: (r) => <span className="font-medium">{tk(r.accrued)}</span> },
             { key: "x", header: t("Debited by bank"), align: "right", cell: (r) => (r.debited ? tk(r.debited) : <span className="text-muted">-</span>) },
-            { key: "s", header: t("Status"), cell: (r) => <Badge tone={r.status === "Accruing" ? "gold" : r.status === "Debited" ? "ok" : "neutral"}>{r.status}</Badge> },
+            { key: "s", header: t("Status"), cell: (r) => <Badge tone={r.status === "Accruing" ? "gold" : r.status === "Debited" ? "ok" : r.status === "Due 5th" ? "warn" : "neutral"}>{r.status}</Badge> },
           ]}
         />
         <div className="flex justify-between border-t border-line px-4 py-2.5 text-sm">

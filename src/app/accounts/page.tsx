@@ -6,8 +6,8 @@ import { ChartTooltip, Legend as ChartLegend, SERIES, SegmentedBar, axisProps, b
 import { type DayBookEntry, EXPENSE_HEAD_LABEL, METHOD_LABEL, StmtRow, adjustedPL, dayBook } from "@/components/finance-common";
 import { Badge, Card, Delta, Input, PageHeader, Select, Stat, Table, Tabs } from "@/components/ui";
 import { dailyStats, drawingPower, monthly, stockSummary } from "@/lib/calc";
-import { DEMO_TODAY } from "@/lib/config";
-import { HISTORY_START } from "@/lib/seed";
+import { DEMO_TODAY, FY_LABEL, FY_START, TAX_RATE } from "@/lib/config";
+import { interestAccrued } from "@/lib/seed";
 import { useDb } from "@/lib/store";
 import { useT } from "@/lib/i18n";
 import type { Expense } from "@/lib/types";
@@ -73,6 +73,31 @@ function Meter({ value, tone = "brand" }: { value: number; tone?: "brand" | "war
 }
 
 /* ------------------------------------------------------------------ */
+/* Statement of financial position (shared by Overview and Balance Sheet) */
+/* ------------------------------------------------------------------ */
+function position(db: DbProp["db"]) {
+  const s = stockSummary(db);
+  const b = db.balances;
+  const fy = adjustedPL(db, FY_START, DEMO_TODAY);
+  const liquid = b.cash + b.bank + b.bkash + b.nagad;
+  const receivables = db.customers.reduce((a, c) => a + c.receivable, 0);
+  const dadon = db.suppliers.reduce((a, x) => a + x.advance, 0);
+  const payables = db.suppliers.reduce((a, x) => a + x.payable, 0);
+  // Finished rice at the lower of cost and net realisable value (IAS 2)
+  const riceCost = Math.min(s.riceVal, Math.round(s.riceKg * fy.costPerKgRice));
+  const inventory = s.paddyVal + riceCost + s.byVal;
+  const accruedInterest = interestAccrued(db.loan, monthStart(DEMO_TODAY), DEMO_TODAY);
+  const taxProvision = fy.tax;
+  const currentAssets = inventory + receivables + dadon + liquid;
+  const currentLiabs = db.loan.outstanding + payables + accruedInterest + taxProvision;
+  const totalAssets = db.fixedAssets + currentAssets;
+  const profitFY = fy.pat;
+  const reservesBF = totalAssets - currentLiabs - db.capital - profitFY;
+  const equity = db.capital + reservesBF + profitFY;
+  return { s, b, fy, liquid, receivables, dadon, payables, riceCost, inventory, accruedInterest, taxProvision, currentAssets, currentLiabs, totalAssets, profitFY, reservesBF, equity, nwc: currentAssets - currentLiabs };
+}
+
+/* ------------------------------------------------------------------ */
 /* Overview                                                            */
 /* ------------------------------------------------------------------ */
 const WALLET_SHADES = ["#e6edff", "#9dbaff", "#5b8cff", "#3557d4"]; // one hue, light → dark; every slice is labelled
@@ -86,8 +111,8 @@ function FinanceHero({ db }: DbProp) {
   const lastTo = addDays(thisFrom, -1);
   const [mtd, last] = useMemo(() => [adjustedPL(db, thisFrom, DEMO_TODAY), adjustedPL(db, monthStart(lastTo), lastTo)], [db, thisFrom, lastTo]);
   const dp = useMemo(() => drawingPower(db), [db]);
-  const netMargin = pctOf(mtd.net, mtd.revenue);
-  const lastMargin = pctOf(last.net, last.revenue);
+  const netMargin = pctOf(mtd.pat, mtd.revenue);
+  const lastMargin = pctOf(last.pat, last.revenue);
   const wallets = [
     { label: "Bank", value: b.bank },
     { label: "Cash in hand", value: b.cash },
@@ -130,7 +155,7 @@ function FinanceHero({ db }: DbProp) {
 
       </div>
       <div className="relative mt-6 grid gap-3 sm:grid-cols-3">
-          <HeroTile label={`Net profit · ${monthLabel(thisFrom)}`} value={tkShort(mtd.net)} sub={`${netMargin.toFixed(1)}% net margin`}>
+          <HeroTile label={`Profit after tax · ${monthLabel(thisFrom)}`} value={tkShort(mtd.pat)} sub={`${netMargin.toFixed(1)}% net margin`}>
             <span className={cn("inline-flex rounded-md px-1.5 py-0.5 text-[11px] font-semibold", netMargin >= lastMargin ? "bg-[#22c55e]/15 text-[#7ee2a8]" : "bg-[#ef4444]/15 text-[#ffa3a3]")}>
               {netMargin >= lastMargin ? "▲" : "▼"} {Math.abs(netMargin - lastMargin).toFixed(1)} pts vs {monthLabel(monthStart(lastTo))}
             </span>
@@ -163,12 +188,8 @@ function HeroTile({ label, value, sub, children }: { label: string; value: strin
 
 function Overview({ db }: DbProp) {
   const t = useT();
-  const b = db.balances;
-  const liquid = b.cash + b.bank + b.bkash + b.nagad;
-  const receivables = db.customers.reduce((a, c) => a + c.receivable, 0);
-  const payables = db.suppliers.reduce((a, s) => a + s.payable, 0);
-  const dadon = db.suppliers.reduce((a, s) => a + s.advance, 0);
-  const nwc = liquid + receivables + dadon - payables - db.loan.outstanding;
+  const pos = useMemo(() => position(db), [db]);
+  const nwc = pos.nwc;
 
   const chart = useMemo(
     () =>
@@ -184,11 +205,13 @@ function Overview({ db }: DbProp) {
   const topRec = [...db.customers].sort((a, c) => c.receivable - a.receivable).slice(0, 6);
   const topPay = [...db.suppliers].filter((s) => s.payable > 0).sort((a, c) => c.payable - a.payable).slice(0, 6);
   const wc = [
-    { label: "Liquid funds", value: liquid, sign: 1 },
-    { label: "Trade receivables", value: receivables, sign: 1 },
-    { label: "Dadon advances", value: dadon, sign: 1 },
-    { label: "Supplier payables", value: payables, sign: -1 },
-    { label: "CC loan outstanding", value: db.loan.outstanding, sign: -1 },
+    { label: "Inventory (at cost)", value: pos.inventory, sign: 1 },
+    { label: "Trade receivables", value: pos.receivables, sign: 1 },
+    { label: "Cash, bank & wallets", value: pos.liquid, sign: 1 },
+    { label: "Dadon advances", value: pos.dadon, sign: 1 },
+    { label: "CC loan", value: db.loan.outstanding, sign: -1 },
+    { label: "Supplier payables", value: pos.payables, sign: -1 },
+    { label: "Accrued interest & tax", value: pos.accruedInterest + pos.taxProvision, sign: -1 },
   ];
   const wcMax = Math.max(...wc.map((w) => w.value));
 
@@ -196,7 +219,7 @@ function Overview({ db }: DbProp) {
     <div className="space-y-5">
       <FinanceHero db={db} />
       <div className="grid gap-5 lg:grid-cols-3">
-        <Card title={t("Working capital")}>
+        <Card title={t("Working capital")} subtitle={`Current ratio ${(pos.currentAssets / Math.max(1, pos.currentLiabs)).toFixed(2)}`}>
           <ul className="space-y-3.5">
             {wc.map((w) => (
               <li key={w.label}>
@@ -285,15 +308,15 @@ function ProfitLoss({ db }: DbProp) {
   const lastTo = addDays(thisFrom, -1);
   const lastFrom = monthStart(lastTo);
   const periods = useMemo(
-    () => [adjustedPL(db, thisFrom, DEMO_TODAY), adjustedPL(db, lastFrom, lastTo), adjustedPL(db, HISTORY_START, DEMO_TODAY)],
+    () => [adjustedPL(db, thisFrom, DEMO_TODAY), adjustedPL(db, lastFrom, lastTo), adjustedPL(db, FY_START, DEMO_TODAY)],
     [db, thisFrom, lastFrom, lastTo],
   );
   const [mtd, last] = periods;
-  const heads = [`${monthLabel(thisFrom)} (MTD)`, monthLabel(lastFrom), `6 months`];
+  const heads = [`${monthLabel(thisFrom)} (MTD)`, monthLabel(lastFrom), `${FY_LABEL} to date`];
   const v = (f: (p: (typeof periods)[number]) => number) => periods.map(f);
   const gm = (p: (typeof periods)[number]) => pctOf(p.gross, p.revenue);
-  const nm = (p: (typeof periods)[number]) => pctOf(p.net, p.revenue);
-  const perMd = (p: (typeof periods)[number]) => p.net / Math.max(1, p.milled / 40);
+  const nm = (p: (typeof periods)[number]) => pctOf(p.pat, p.revenue);
+  const perMd = (p: (typeof periods)[number]) => p.pat / Math.max(1, p.milled / 40);
   const section = (label: string) => (
     <tr>
       <td colSpan={4} className="bg-card-2/70 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand">
@@ -304,8 +327,9 @@ function ProfitLoss({ db }: DbProp) {
   const spent = [
     { label: "Paddy", value: mtd.paddyConsumed, color: SERIES[1] },
     { label: "Processing", value: mtd.processing, color: SERIES[3] },
-    { label: "Overheads", value: mtd.overheads, color: SERIES[4] },
-    ...(mtd.net > 0 ? [{ label: "Net profit", value: mtd.net, color: SERIES[0] }] : []),
+    { label: "Overheads & interest", value: mtd.overheads, color: SERIES[4] },
+    ...(mtd.tax > 0 ? [{ label: "Income tax", value: mtd.tax, color: "var(--total)" }] : []),
+    ...(mtd.pat > 0 ? [{ label: "Profit after tax", value: mtd.pat, color: SERIES[0] }] : []),
   ];
 
   return (
@@ -314,7 +338,7 @@ function ProfitLoss({ db }: DbProp) {
         <Stat label={`${t("Revenue")} · MTD`} value={tkShort(mtd.revenue)} sub={`${monthLabel(lastFrom)}: ${tkShort(last.revenue)}`} />
         <Stat label={t("Gross margin")} value={`${gm(mtd).toFixed(1)}%`} delta={<Delta value={gm(mtd) - gm(last)} suffix=" pts" label={`vs ${monthLabel(lastFrom)}`} />} />
         <Stat label={t("Net margin")} value={`${nm(mtd).toFixed(1)}%`} delta={<Delta value={nm(mtd) - nm(last)} suffix=" pts" label={`vs ${monthLabel(lastFrom)}`} />} />
-        <Stat label={t("Net profit per maund")} value={tk(perMd(mtd))} sub={`${(mtd.milled / 1000).toFixed(0)} t paddy milled MTD`} delta={<Delta value={pctOf(perMd(mtd) - perMd(last), Math.abs(perMd(last)))} label={`vs ${monthLabel(lastFrom)}`} />} />
+        <Stat label={t("Profit per maund (after tax)")} value={tk(perMd(mtd))} sub={`${(mtd.milled / 1000).toFixed(0)} t paddy milled MTD`} delta={<Delta value={pctOf(perMd(mtd) - perMd(last), Math.abs(perMd(last)))} label={`vs ${monthLabel(lastFrom)}`} />} />
       </div>
       <div className="grid gap-5 lg:grid-cols-3">
         <Card title={t("Profit & Loss Statement")} pad={false} className="lg:col-span-2">
@@ -322,7 +346,7 @@ function ProfitLoss({ db }: DbProp) {
             <table className="w-full min-w-[620px] text-[13px]">
               <thead>
                 <tr className="border-b border-line text-[11px] uppercase tracking-[0.06em] text-muted">
-                  <th className="px-5 py-3 text-left font-semibold">{t("Particulars")}</th>
+                  <th className="w-[46%] px-5 py-3 text-left font-semibold">{t("Particulars")}</th>
                   {heads.map((h, i) => (
                     <th key={h} className={cn("px-3 py-3 text-right font-semibold", i === 0 && "text-brand", i === 2 && "pr-5")}>
                       {h}
@@ -340,19 +364,22 @@ function ProfitLoss({ db }: DbProp) {
                 <StmtRow indent negative label="Processing (power, diesel, labour, bags)" values={v((p) => p.processing)} />
                 <StmtRow indent label="Add: increase in finished rice stock (at cost)" values={v((p) => p.stockChange)} />
                 <StmtRow strong label="Gross margin" values={v((p) => p.gross)} />
-                {section("Overheads")}
-                <StmtRow indent negative label="Salaries" values={v((p) => p.salary)} />
-                <StmtRow indent negative label="CC loan interest" values={v((p) => p.interest)} />
+                {section("Operating expenses")}
+                <StmtRow indent negative label="Salaries & allowances" values={v((p) => p.salary)} />
                 <StmtRow indent negative label="Repairs & maintenance" values={v((p) => p.maintenance)} />
                 <StmtRow indent negative label="Transport & distribution" values={v((p) => p.transport)} />
-                <StmtRow indent negative label="Administration" values={v((p) => p.admin)} />
-                <StmtRow indent negative label="Depreciation" values={v((p) => p.depreciation)} />
-                <StmtRow strong negative label="Total overheads" values={v((p) => p.overheads)} />
+                <StmtRow indent negative label="Administrative expenses" values={v((p) => p.admin)} />
+                <StmtRow indent negative label="Depreciation (5% p.a., straight line)" values={v((p) => p.depreciation)} />
+                <StmtRow strong label="Operating profit (EBIT)" values={v((p) => p.ebit)} />
+                {section("Finance cost")}
+                <StmtRow indent negative label={`Interest on CC (hypo) @ ${db.loan.rate}% p.a.`} values={v((p) => p.interest)} />
+                <StmtRow strong label="Profit before tax" values={v((p) => p.pbt)} />
+                <StmtRow indent negative label={`Provision for income tax @ ${(TAX_RATE * 100).toFixed(1)}%`} values={v((p) => p.tax)} />
                 <tr className="bg-gradient-to-r from-brand-soft to-transparent">
-                  <td className="border-t-2 border-brand/40 px-3 py-3.5 text-[14px] font-bold text-ink">{t("Net profit")}</td>
+                  <td className="border-t-2 border-brand/40 px-3 py-3.5 text-[14px] font-bold text-ink">{t("Net profit after tax")}</td>
                   {periods.map((p, i) => (
-                    <td key={i} className={cn("num border-t-2 border-brand/40 px-3 py-3.5 text-right text-[14px] font-bold", p.net >= 0 ? "text-brand" : "text-danger")}>
-                      {tk(p.net)}
+                    <td key={i} className={cn("num border-t-2 border-brand/40 px-3 py-3.5 text-right text-[14px] font-bold", p.pat >= 0 ? "text-brand" : "text-danger")}>
+                      {tk(p.pat)}
                     </td>
                   ))}
                 </tr>
@@ -363,7 +390,7 @@ function ProfitLoss({ db }: DbProp) {
         <div className="space-y-5">
           <Card title="Where the money went" subtitle={`${monthLabel(thisFrom)} to date`}>
             <SegmentedBar parts={spent} format={tkShort} />
-            {mtd.net <= 0 && <p className="mt-3 text-[12px] text-danger">Costs exceeded revenue this month: net loss of {tkShort(-mtd.net)}.</p>}
+            {mtd.pbt <= 0 && <p className="mt-3 text-[12px] text-danger">Net loss of {tkShort(-mtd.pbt)} this month.</p>}
           </Card>
           <Card title="Margin comparison">
             <div className="space-y-4">
@@ -421,17 +448,11 @@ function TotalBar({ label, value }: { label: string; value: number }) {
 
 function BalanceSheet({ db }: DbProp) {
   const t = useT();
-  const s = useMemo(() => stockSummary(db), [db]);
-  const b = db.balances;
-  const liquid = b.cash + b.bank + b.bkash + b.nagad;
-  const receivables = db.customers.reduce((a, c) => a + c.receivable, 0);
-  const dadon = db.suppliers.reduce((a, x) => a + x.advance, 0);
-  const payables = db.suppliers.reduce((a, x) => a + x.payable, 0);
-  const current = s.total + receivables + dadon + liquid;
-  const totalAssets = db.fixedAssets + current;
-  const totalLiab = payables + db.loan.outstanding;
-  const reserves = totalAssets - totalLiab - db.capital;
-  const totalEq = db.capital + reserves;
+  const pos = useMemo(() => position(db), [db]);
+  const { s, b, liquid, receivables, dadon, payables, totalAssets } = pos;
+  const current = pos.currentAssets;
+  const totalLiab = pos.currentLiabs;
+  const totalEq = pos.equity;
   const cr = current / Math.max(1, totalLiab);
   const de = db.loan.outstanding / Math.max(1, totalEq);
 
@@ -453,19 +474,19 @@ function BalanceSheet({ db }: DbProp) {
             <SegmentedBar
               format={tkShort}
               parts={[
-                { label: "Plant & machinery", value: db.fixedAssets, color: SERIES[0] },
-                { label: "Inventory", value: s.total, color: SERIES[1] },
+                { label: "Property, plant & equipment", value: db.fixedAssets, color: SERIES[0] },
+                { label: "Inventory", value: pos.inventory, color: SERIES[1] },
                 { label: "Receivables & dadon", value: receivables + dadon, color: SERIES[2] },
                 { label: "Cash, bank & wallets", value: liquid, color: SERIES[3] },
               ]}
             />
           </div>
           <SectionHead>{t("Non-current assets")}</SectionHead>
-          <Line label="Property, plant & machinery" sub="Land, building, Satake/Buhler line, dryer, boiler (net)" value={db.fixedAssets} />
+          <Line label="Property, plant & equipment (net)" sub="Land, building, Satake/Buhler milling line, dryers, boiler · net of depreciation" value={db.fixedAssets} />
           <SectionHead>{t("Current assets")}</SectionHead>
           <Line label="Inventory: paddy" sub={`${(s.paddyKg / 1000).toFixed(0)} t at cost`} value={s.paddyVal} />
-          <Line label="Inventory: finished rice" sub={`${(s.riceKg / 1000).toFixed(0)} t at selling rate`} value={s.riceVal} />
-          <Line label="Inventory: by-products" sub={`${(s.byKg / 1000).toFixed(0)} t`} value={s.byVal} />
+          <Line label="Inventory: finished rice" sub={`${(s.riceKg / 1000).toFixed(0)} t at cost (lower of cost and NRV)`} value={pos.riceCost} />
+          <Line label="Inventory: by-products" sub={`${(s.byKg / 1000).toFixed(0)} t at net realisable value`} value={s.byVal} />
           <Line label="Trade receivables" sub={`${db.customers.filter((c) => c.receivable > 0).length} customers`} value={receivables} />
           <Line label="Advances to suppliers (dadon)" value={dadon} />
           <Line label="Cash, bank & mobile wallets" sub={`Cash ${tkShort(b.cash)} · Bank ${tkShort(b.bank)} · bKash ${tkShort(b.bkash)} · Nagad ${tkShort(b.nagad)}`} value={liquid} />
@@ -477,19 +498,22 @@ function BalanceSheet({ db }: DbProp) {
               format={tkShort}
               parts={[
                 { label: "Share capital", value: db.capital, color: SERIES[0] },
-                { label: "Retained earnings", value: Math.max(0, reserves), color: SERIES[2] },
+                { label: "Retained earnings", value: Math.max(0, pos.reservesBF + pos.profitFY), color: SERIES[2] },
                 { label: "CC loan", value: db.loan.outstanding, color: SERIES[1] },
-                { label: "Supplier payables", value: payables, color: SERIES[4] },
+                { label: "Payables & provisions", value: payables + pos.accruedInterest + pos.taxProvision, color: SERIES[4] },
               ]}
             />
           </div>
           <SectionHead>{t("Equity")}</SectionHead>
           <Line label="Paid-up share capital" value={db.capital} />
-          <Line label="Retained earnings & reserves" sub="Balancing figure" value={reserves} />
+          <Line label="Retained earnings brought forward" sub={`As at 1 Jul 2026`} value={pos.reservesBF} />
+          <Line label={`Profit after tax, ${FY_LABEL} to date`} value={pos.profitFY} />
           <Line strong label="Total equity" value={totalEq} />
           <SectionHead>{t("Current liabilities")}</SectionHead>
           <Line label="Cash credit (hypothecation)" sub={db.loan.bank} value={db.loan.outstanding} />
           <Line label="Trade payables: paddy suppliers" sub={`${db.suppliers.filter((x) => x.payable > 0).length} suppliers`} value={payables} />
+          <Line label="Interest accrued on CC" sub={`${monthLabel(monthStart(DEMO_TODAY))}, debited by the bank on the 5th`} value={pos.accruedInterest} />
+          <Line label="Provision for income tax" sub={`${(TAX_RATE * 100).toFixed(1)}% on ${FY_LABEL} profit to date`} value={pos.taxProvision} />
           <Line strong label="Total liabilities" value={totalLiab} />
           <TotalBar label={t("Total liabilities & equity")} value={totalLiab + totalEq} />
         </Card>

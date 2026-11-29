@@ -381,6 +381,8 @@ export interface Loan {
   rate: number; // annual %
   outstanding: number;
   monthInterest: number;
+  /** End-of-day CC balance, used to accrue interest on actual balances. */
+  balanceLog?: { date: string; balance: number }[];
 }
 
 export interface StockCount {

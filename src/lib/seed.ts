@@ -123,6 +123,19 @@ function phone(r: ReturnType<typeof rng>) {
   return `01${r.pick(["7", "8", "9", "3", "5", "6"])}${r.int(10000000, 99999999)}`;
 }
 
+/** Interest accrued on the CC account between two dates (inclusive), on end-of-day balances. */
+export function interestAccrued(loan: Pick<Loan, "rate" | "outstanding" | "balanceLog">, from: string, to: string): number {
+  const log = loan.balanceLog ?? [];
+  let total = 0;
+  let i = 0;
+  let bal = log[0]?.balance ?? loan.outstanding;
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    while (i < log.length && log[i].date <= d) bal = log[i++].balance;
+    total += (bal * loan.rate) / 100 / 365;
+  }
+  return Math.round(total);
+}
+
 export function buildSeed(): DbState {
   const r = rng(20261129);
   let seq = 0;
@@ -230,6 +243,7 @@ export function buildSeed(): DbState {
     monthInterest: 0,
   };
 
+  const loanLog: { date: string; balance: number }[] = [];
   const receipts: PaddyReceipt[] = [];
   const lots: Lot[] = [];
   const batches: Batch[] = [];
@@ -579,6 +593,17 @@ export function buildSeed(): DbState {
         payOut(mnt, "cash");
       }
     }
+    loanLog.push({ date: d, balance: loan.outstanding });
+  }
+
+  // ---- credit limits: most customers sit inside their limit; one dealer is just over it ----
+  for (const c of customers) {
+    if (c.type === "government" || c.type === "byproduct") continue;
+    if (c.receivable > c.creditLimit * 0.85) c.creditLimit = Math.ceil(c.receivable / 0.75 / 100_000) * 100_000;
+  }
+  {
+    const dealers = customers.filter((c) => c.type === "dealer" && c.receivable > 0).sort((a, b) => b.receivable - a.receivable);
+    if (dealers[0]) dealers[0].creditLimit = Math.floor(dealers[0].receivable / 1.06 / 100_000) * 100_000;
   }
 
   // ---- order paid allocation (FIFO) using customer receivable ----
@@ -781,7 +806,23 @@ export function buildSeed(): DbState {
     const dp = eligible * (1 - loan.marginPct / 100);
     loan.outstanding = Math.round((dp * 0.78) / 100_000) * 100_000;
   }
-  loan.monthInterest = Math.round((loan.outstanding * loan.rate) / 1200);
+  {
+    // Shift the simulated daily path so it ends at today's sized balance
+    const shift = loan.outstanding - (loanLog.at(-1)?.balance ?? loan.outstanding);
+    for (const e of loanLog) e.balance = Math.max(0, Math.round((e.balance + shift) / 100_000) * 100_000);
+    loanLog[loanLog.length - 1].balance = loan.outstanding;
+    loan.balanceLog = loanLog;
+    // The bank debits each month's interest on the 5th of the following month
+    for (const e of expenses) {
+      if (e.head !== "interest") continue;
+      const prevEnd = addDays(e.date.slice(0, 8) + "01", -1);
+      const amount = interestAccrued(loan, prevEnd.slice(0, 8) + "01", prevEnd);
+      balances.bank += e.amount - amount;
+      e.amount = amount;
+      e.note = `CC interest for ${prevEnd.slice(0, 7)} debited`;
+    }
+  }
+  loan.monthInterest = interestAccrued(loan, DEMO_TODAY.slice(0, 8) + "01", DEMO_TODAY);
 
   return {
     varieties: VARIETIES,

@@ -589,15 +589,15 @@ export const REPORTS: ReportDef[] = [
     id: "monthly-pl",
     group: "Finance",
     title: "Monthly P&L Trend",
-    desc: "Production, revenue, cost of paddy, processing, overheads and net profit by month.",
+    desc: "Production, revenue, cost of paddy, processing, overheads, tax and profit after tax by month.",
     period: "6 months",
     build: (db) => {
       const ms = monthly(dailyStats(db));
       const rows: RRow[] = ms.map((m) => {
         const p = adjustedPL(db, m.date + "-01", m.date === DEMO_TODAY.slice(0, 7) ? DEMO_TODAY : monthEnd(m.date));
-        return { month: monthLabel(m.date) + (m.date === DEMO_TODAY.slice(0, 7) ? " (MTD)" : ""), milled: m.paddyMilledKg, rice: m.riceOutKg, yield: m.yieldPct, revenue: p.revenue, paddy: p.paddyConsumed, proc: p.processing, stock: p.stockChange, gross: p.gross, oh: p.overheads, net: p.net, margin: (p.net / Math.max(1, p.revenue)) * 100 };
+        return { month: monthLabel(m.date) + (m.date === DEMO_TODAY.slice(0, 7) ? " (MTD)" : ""), milled: m.paddyMilledKg, rice: m.riceOutKg, yield: m.yieldPct, revenue: p.revenue, paddy: p.paddyConsumed, proc: p.processing, stock: p.stockChange, gross: p.gross, oh: p.overheads, pbt: p.pbt, tax: p.tax, net: p.pat, margin: (p.pat / Math.max(1, p.revenue)) * 100 };
       });
-      const totals: RRow = { month: "Total", ...sumBy(rows, ["milled", "rice", "revenue", "paddy", "proc", "stock", "gross", "oh", "net"]) };
+      const totals: RRow = { month: "Total", ...sumBy(rows, ["milled", "rice", "revenue", "paddy", "proc", "stock", "gross", "oh", "pbt", "tax", "net"]) };
       totals.yield = ((totals.rice as number) / Math.max(1, totals.milled as number)) * 100;
       totals.margin = ((totals.net as number) / Math.max(1, totals.revenue as number)) * 100;
       return {
@@ -611,8 +611,10 @@ export const REPORTS: ReportDef[] = [
           { key: "proc", header: "Processing", type: "tk" },
           { key: "stock", header: "Stock change", type: "tk" },
           { key: "gross", header: "Gross margin", type: "tk" },
-          { key: "oh", header: "Overheads", type: "tk" },
-          { key: "net", header: "Net profit", type: "tk" },
+          { key: "oh", header: "Overheads & interest", type: "tk" },
+          { key: "pbt", header: "Profit before tax", type: "tk" },
+          { key: "tax", header: "Income tax", type: "tk" },
+          { key: "net", header: "Profit after tax", type: "tk" },
           { key: "margin", header: "Net %", type: "pct" },
         ],
         rows,
