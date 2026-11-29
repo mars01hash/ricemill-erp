@@ -490,32 +490,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 /* Footer                                                              */
 /* ------------------------------------------------------------------ */
 function AppFooter() {
-  const lang = useUi((s) => s.lang);
-  const B = (en: string, bn: string) => (lang === "bn" ? bn : en);
   return (
     <footer className="no-print border-t border-line bg-card">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 text-[12.5px] text-muted sm:px-6 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-3">
-          <LogoMark size={26} />
-          <div className="leading-snug">
-            <div className="text-ink-2">
-              <span className="font-semibold text-ink">TB-ERP</span> {B("Rice Mill ERP", "রাইস মিল ইআরপি")} · v1.0
-            </div>
-            <div>© {DEMO_TODAY.slice(0, 4)} TechBeez · AI Product & Software Solutions</div>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 md:justify-end">
-          <span>
-            {B("Licensed to", "লাইসেন্সধারী")} <span className="text-ink-2">{lang === "bn" ? BRAND.companyBn : BRAND.company}</span>
-          </span>
-          <span>
-            {B("Data as of", "তথ্য হালনাগাদ")} <span className="num text-ink-2">{fmtDate(DEMO_TODAY)}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-warn-soft px-2 py-0.5 text-[11.5px] font-medium text-warn">
-            <span className="h-1.5 w-1.5 rounded-full bg-warn" />
-            {B("Demo environment · sample data", "ডেমো · নমুনা তথ্য")}
-          </span>
-        </div>
+      <div className="mx-auto flex max-w-[1440px] items-center gap-2.5 px-4 py-4 text-[13px] text-muted sm:px-6">
+        <LogoMark size={22} />
+        <span>
+          © {DEMO_TODAY.slice(0, 4)} <span className="font-semibold text-ink">TechBeez Technology, USA</span>. All rights reserved.
+        </span>
       </div>
     </footer>
   );
