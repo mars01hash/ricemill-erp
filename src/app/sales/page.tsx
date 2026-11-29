@@ -3,11 +3,12 @@
 import { Plus, Printer, ShieldAlert, ShoppingCart, Trash2, Truck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DocHeader, PrintSheet } from "@/components/shell";
-import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Progress, Select, Stat, Table, Tabs, Toast } from "@/components/ui";
+import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Progress, Select, Stat, Table, Tabs, Toast, PageBanner } from "@/components/ui";
 import { exposure, orderKg, stockByItem } from "@/lib/calc";
 import { DEMO_TODAY } from "@/lib/config";
 import { itemLabel, itemRate, priceFactor } from "@/lib/domain";
 import { useT } from "@/lib/i18n";
+import { IMG, photoCredit } from "@/lib/images";
 import { useDb, useUi } from "@/lib/store";
 import type { OrderLine, OrderStatus, PayMethod, SalesOrder } from "@/lib/types";
 import { addDays, fmtDate, kg, num, tk, tkShort, tons } from "@/lib/util";
@@ -66,6 +67,15 @@ export default function SalesPage() {
           </Button>
         }
       />
+      <PageBanner
+        src={IMG.riceSamples}
+        alt="Sample bowls of milled rice varieties on a wholesale counter"
+        credit={photoCredit(IMG.riceSamples)}
+        eyebrow="Dealers · aratdars · retail · government"
+        title={`${tons(stats.riceKg, 0)} of rice sold this month`}
+      >
+        Credit is checked on every order. The challan, Mushak 6.3 invoice and collection all follow from the same record.
+      </PageBanner>
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Rice sold this month" value={tons(stats.riceKg, 0)} sub={tkShort(stats.riceVal)} icon={<ShoppingCart size={16} />} />
         <Stat label="By-product sales" value={tkShort(stats.byVal)} sub="Bran, husk, broken" tone="gold" />

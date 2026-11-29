@@ -3,10 +3,11 @@
 import { AlertTriangle, FlaskConical, Scale, Truck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DocHeader, PrintSheet } from "@/components/shell";
-import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Select, Stat, Table, Toast } from "@/components/ui";
+import { Badge, Button, Card, Field, Input, KV, Modal, PageHeader, Select, Stat, Table, Toast, PageBanner } from "@/components/ui";
 import { DEMO_TODAY, KG_PER_MAUND } from "@/lib/config";
 import { STD_DUST, STD_MOISTURE, paddyAmount, paddyDeduction, priceFactor } from "@/lib/domain";
 import { useT } from "@/lib/i18n";
+import { IMG, photoCredit } from "@/lib/images";
 import { useDb, useUi } from "@/lib/store";
 import type { PaddyReceipt, PayMethod } from "@/lib/types";
 import { kg, maund, num, tk, tons } from "@/lib/util";
@@ -49,6 +50,15 @@ export default function GatePage() {
           </Button>
         }
       />
+      <PageBanner
+        src={IMG.truck}
+        alt="Sacks being unloaded from a truck at a trading warehouse"
+        credit={photoCredit(IMG.truck)}
+        eyebrow="Main gate · weighbridge"
+        title={`${today.length} trucks weighed today · ${tons(today.reduce((a, r) => a + r.netKg, 0))} of paddy`}
+      >
+        Gross, tare and net weights are captured at the scale, and every tare is checked against the truck&apos;s registered weight to stop weight fraud.
+      </PageBanner>
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Trucks today" value={today.length} icon={<Truck size={16} />} />
         <Stat label="Net weight today" value={tons(today.reduce((a, r) => a + r.netKg, 0))} sub={maund(today.reduce((a, r) => a + r.netKg, 0))} icon={<Scale size={16} />} />

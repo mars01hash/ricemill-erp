@@ -99,6 +99,28 @@ export const IMAGE_CREDITS: ImageCredit[] = [
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:PROCESSING_AND_DRYING_OF_PADDY_12_BANGLADESH_IMG_3465.jpg",
     "changes": "Cropped and resized"
+  },
+  {
+    "file": "/images/banner-truck.jpg",
+    "alt": "Sacks being unloaded from a truck at a trading warehouse, Khulna",
+    "usedOn": "Gate & Weighbridge",
+    "title": "Unloading goods from truck outside MS Arafat Trading warehouse Khulna.jpg",
+    "artist": "TanvirSdq",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Unloading_goods_from_truck_outside_MS_Arafat_Trading_warehouse_Khulna.jpg",
+    "changes": "Cropped and resized"
+  },
+  {
+    "file": "/images/banner-rice-samples.jpg",
+    "alt": "Sample bowls of milled rice varieties on a wholesale counter, Khulna",
+    "usedOn": "Sales Orders",
+    "title": "Rice wholesale merchant behind sample bowls of milled rice varieties Khulna.jpg",
+    "artist": "TanvirSdq",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rice_wholesale_merchant_behind_sample_bowls_of_milled_rice_varieties_Khulna.jpg",
+    "changes": "Cropped and resized"
   }
 ];
 
@@ -109,6 +131,8 @@ export const IMG = {
   millYard: "/images/banner-mill-yard.jpg",
   godown: "/images/banner-godown.jpg",
   drying: "/images/banner-drying.jpg",
+  truck: "/images/banner-truck.jpg",
+  riceSamples: "/images/banner-rice-samples.jpg",
   thumbRice: "/images/thumb-rice.jpg",
   thumbPaddy: "/images/thumb-paddy.jpg",
 } as const;
