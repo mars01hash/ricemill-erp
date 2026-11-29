@@ -535,13 +535,6 @@ export function ImpactPanel({ db, stats, image, lang }: { db: DbState; stats: St
             <span className="rounded-md bg-gradient-to-r from-[#4f5ef0] to-[#2f6bf5] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-white shadow-[0_0_0_1px_rgba(255,255,255,0.12)]">
               {B("Impact", "প্রভাব")}
             </span>
-            <span className="flex items-center gap-1.5 text-[11.5px] text-[#a3b1cc]">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#4ade80] opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4ade80]" />
-              </span>
-              {B("Live", "লাইভ")}
-            </span>
           </div>
           <h2 className="mt-2 text-[19px] font-semibold tracking-tight sm:text-[21px]">{B("What TB-ERP caught and controlled this month", "এই মাসে টিবি-ইআরপি যা ধরেছে ও নিয়ন্ত্রণ করেছে")}</h2>
         </div>
