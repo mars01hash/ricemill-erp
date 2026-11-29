@@ -78,7 +78,7 @@ export function itemRate(item: string, varieties: Variety[], factor = 1): number
 /** Monthly paddy price index (seasonality: Aman harvest in Nov brings prices down). */
 export function priceFactor(iso: string): number {
   const m = Number(iso.slice(5, 7));
-  const f: Record<number, number> = { 6: 1.0, 7: 1.03, 8: 1.06, 9: 1.1, 10: 1.12, 11: 0.98, 12: 0.95 };
+  const f: Record<number, number> = { 6: 1.0, 7: 1.02, 8: 1.04, 9: 1.07, 10: 1.08, 11: 1.05, 12: 1.02 };
   return f[m] ?? 1;
 }
 

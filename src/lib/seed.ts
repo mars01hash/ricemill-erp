@@ -323,7 +323,7 @@ export function buildSeed(): DbState {
     const y = r.between(62.8, 64.6);
     const riceOut = (milled * y) / 100;
     const salesKg = isFri ? riceOut * 0.2 : riceOut * r.between(0.85, 1.12);
-    const avgRice = 54 * f;
+    const avgRice = 56.5 * f;
     const salesValue = salesKg * avgRice;
     history.push({
       date: d,
@@ -546,7 +546,7 @@ export function buildSeed(): DbState {
     if (!isToday) {
       for (const c of customers) {
         if (c.receivable <= 0 || c.type === "government") continue;
-        const p = c.type === "byproduct" ? 0.5 : c.id === "C004" ? 0.08 : 0.32;
+        const p = c.type === "byproduct" ? 0.5 : c.id === "C004" ? 0.2 : 0.32;
         if (!r.chance(p)) continue;
         const amt = Math.round((c.receivable * r.between(0.25, 0.6)) / 1000) * 1000;
         if (amt < 10_000) continue;
@@ -770,6 +770,17 @@ export function buildSeed(): DbState {
     { id: id("AU"), at: `${addDays(DEMO_TODAY, -3)} 09:30`, role: "owner", action: "Approved purchase request", ref: "APR-0102" },
   ];
 
+  // Size the CC balance against hypothecated stock so utilisation looks healthy (~78% of drawing power)
+  {
+    const f = priceFactor(DEMO_TODAY);
+    let eligible = lots.reduce((a, l) => a + l.kgLeft * l.costPerKg, 0);
+    for (const [k, v] of Object.entries(stock)) {
+      const item = k.split("|")[1];
+      if (item.startsWith("rice:")) eligible += v * itemRate(item, VARIETIES, f);
+    }
+    const dp = eligible * (1 - loan.marginPct / 100);
+    loan.outstanding = Math.round((dp * 0.78) / 100_000) * 100_000;
+  }
   loan.monthInterest = Math.round((loan.outstanding * loan.rate) / 1200);
 
   return {

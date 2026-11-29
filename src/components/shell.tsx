@@ -36,7 +36,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+
+const noopSubscribe = () => () => {};
 import { BRAND, DEMO_TODAY } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 import { NAV, ROLES } from "@/lib/nav";
@@ -85,6 +87,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   <li key={i.href}>
                     <Link
                       href={i.href}
+                      prefetch={false}
                       onClick={onNavigate}
                       className={cn(
                         "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition",
@@ -216,14 +219,14 @@ function Topbar() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const [mounted, setMounted] = useState(false);
+  // true only on the client: the store lives in localStorage, so render after hydration
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const theme = useUi((s) => s.theme);
   const lang = useUi((s) => s.lang);
   const open = useUi((s) => s.sidebarOpen);
   const setSidebar = useUi((s) => s.setSidebar);
   const role = useUi((s) => s.role);
   const person = ROLES.find((r) => r.id === role)!;
-  useEffect(() => setMounted(true), []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.lang = lang === "bn" ? "bn" : "en";
@@ -285,11 +288,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 /** Print wrapper: renders children in a printable sheet with a Print button. */
-export function PrintSheet({ children }: { children: ReactNode }) {
+export function PrintSheet({ children, hideButton }: { children: ReactNode; hideButton?: boolean }) {
   return (
     <div>
-      <div className="print-area rounded-lg border border-line bg-white p-6 text-[13px] text-black">{children}</div>
-      <div className="no-print mt-3 flex justify-end">
+      <div className="print-area overflow-x-auto rounded-lg border border-line bg-white p-6 text-[13px] text-black">{children}</div>
+      <div className={hideButton ? "hidden" : "no-print mt-3 flex justify-end"}>
         <button onClick={() => window.print()} className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white">
           Print
         </button>

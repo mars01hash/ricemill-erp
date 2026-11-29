@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DhanERP: Rice Mill ERP (client demo)
 
-## Getting Started
+A clickable demo of a rice mill ERP for an automatic rice mill in Bangladesh: parboiled and atap rice, BDT, maund (40 kg), dadon, aratdars, bKash, CC loans and Mushak invoices.
+It runs entirely in the browser on six months of generated sample data, so there's no server, database or login.
 
-First, run the development server:
+## Run it
 
-```bash
+```powershell
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Shareable static build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+npm run build
+```
 
-## Learn More
+This produces the `out/` folder. Upload it to any static host (Vercel, Netlify, S3, cPanel) or open it with any local static server.
 
-To learn more about Next.js, take a look at the following resources:
+## Rebrand
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Edit `src/lib/config.ts`. It holds the product name, client mill name, address, BIN and capacity.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Before every demo
 
-## Deploy on Vercel
+Click **Reset demo data** in the top bar. It restores the starting data so the story below works the same way every time.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Demo script (about 15 minutes)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| # | Screen | What to show | Owner's takeaway |
+|---|---|---|---|
+| 1 | Dashboard (Owner) | Impact panel: leakage flagged, dues recovered, cheques due, drawing power. Alerts. Profit per batch and per variety. | "I see the whole mill in one screen." |
+| 2 | Margin Calculator | Change paddy price ±৳50: BUY / HOLD / DON'T BUY, break-even price, what-if grid. | "I can decide purchases in seconds." |
+| 3 | Gate & Weighbridge | New gate entry → **Capture weight** (gross, tare) → Record moisture 16% → automatic deduction → Price & accept (dadon adjusted) → SMS preview pops up → print slip → Pay supplier by bKash. | "No arguments at the gate. Dadon recovers itself." |
+| 4 | Production | Record output on the in-progress batch. Lower head rice by ~5% to show the **low-yield flag**. Open the batch to see profit and traceability to lots and suppliers. | "Every batch has a profit figure, and I know who to ask about losses." |
+| 5 | Leakage Control | The new flag is on top with its ৳ value and shift. Tare mismatch and godown shortage cases. 30-day reconciliation tab. | "Theft and waste become visible." |
+| 6 | Stock & Godowns | Godown fill levels, lot ageing, storage-loss estimate. | "Holding stock has a cost and I can see it." |
+| 7 | Sales | Switch role to **Sales Officer** → New order (the default dealer is near their limit) → blocked by the credit limit. | "Staff cannot over-extend credit." |
+| 8 | Approvals | Switch role to **Owner** → approve on the phone mock-up → back in Sales: Deliver (challan) → Invoice (Mushak 6.3) → Collect by bKash or post-dated cheque. | "I approve from my phone." |
+| 9 | Bank & CC Loan | Drawing power, utilisation, one-click **stock statement for the bank**. | "The monthly bank report takes one click." |
+| 10 | Dashboard | Numbers have moved. Switch to Bangla. Toggle dark mode. Show the role switcher: each role sees only its menus. | "It's built for us." |
+
+Other screens to open if asked: Cheques, Collections (ageing + SMS reminders), Accounts (P&L, balance sheet, day book), Reports (PDF/Excel export), Government Supply, Contract Milling, Bags (Jute Packaging Act), QC, HR & Payroll, Maintenance & Utilities, Compliance (licence expiry), Admin (roles matrix, approval rules, audit trail).
+
+## Structure
+
+- `src/lib/seed.ts`: deterministic sample data generator (6 months history + 60 days detail)
+- `src/lib/store.ts`: zustand store with all business actions (persisted to localStorage)
+- `src/lib/calc.ts`: dashboards, P&L, ageing, drawing power, leakage detection
+- `src/lib/domain.ts`: rice mill rules (moisture deduction, yields, milling margin)
+- `src/app/*`: one folder per module
+
+## Not in the demo (Phase 2)
+
+Real login and security, server database, real SMS gateway, live weighbridge integration, multiple mills or companies, offline mobile app.

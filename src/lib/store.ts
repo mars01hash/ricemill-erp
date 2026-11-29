@@ -18,7 +18,7 @@ import type {
 import { BATCH_STAGES } from "./types";
 
 type Collections = {
-  [K in keyof DbState]: DbState[K] extends Array<infer _T> ? K : never;
+  [K in keyof DbState]: DbState[K] extends unknown[] ? K : never;
 }[keyof DbState];
 
 function nowTime() {
@@ -59,6 +59,8 @@ export interface DbActions {
     note?: string;
   }) => void;
   setChequeStatus: (id: string, status: "pending" | "deposited" | "cleared" | "bounced") => void;
+  giveAdvance: (supplierId: string, amount: number, method: PayMethod) => void;
+  transferStock: (from: string, to: string, item: string, kg: number) => void;
   addRecord: <K extends Collections>(collection: K, record: DbState[K] extends Array<infer T> ? T : never) => void;
   updateRecord: <K extends Collections>(collection: K, id: string, patch: Record<string, unknown>) => void;
   log: (action: string, ref: string) => void;
@@ -365,6 +367,7 @@ export const useDb = create<Db>()(
                 : s.orders,
           }));
           log(`${approve ? "Approved" : "Rejected"}: ${a.title}`, id);
+          if (approve && a.kind === "payment" && get().suppliers.some((x) => x.id === a.refId)) get().giveAdvance(a.refId, a.amount, "bank");
         },
 
         deliverOrder: (id, truckId) => {
@@ -456,6 +459,39 @@ export const useDb = create<Db>()(
           log(`Cheque ${ch.chequeNo} marked ${status}`, id);
         },
 
+        giveAdvance: (supplierId, amount, method) => {
+          const sup = get().suppliers.find((x) => x.id === supplierId);
+          if (!sup) return;
+          const pid = `PAY-${counter("PAY")}`;
+          set((s) => ({
+            suppliers: s.suppliers.map((x) => (x.id === supplierId ? { ...x, advance: x.advance + amount } : x)),
+            payments: [...s.payments, { id: pid, date: DEMO_TODAY, direction: "out", partyKind: "supplier", partyId: supplierId, amount, method, ref: "DADON", note: "Advance (dadon) for paddy commitment" }],
+          }));
+          moveMoney("out", amount, method);
+          sendSms(sup.name, sup.phone, `Dadon ৳${amount.toLocaleString("en-IN")} paid by ${method}. Outstanding dadon now ৳${(sup.advance + amount).toLocaleString("en-IN")}. -${BRAND.company}`);
+          log(`Dadon advance ৳${amount} paid`, pid);
+        },
+
+        transferStock: (from, to, item, kgv) => {
+          const ref = `TRF-${Date.now().toString().slice(-5)}`;
+          addStock(from, item, -kgv, ref, `Transfer to ${to}`);
+          addStock(to, item, kgv, ref, `Transfer from ${from}`);
+          if (item.startsWith("paddy:")) {
+            // move FIFO lots between godowns
+            let left = kgv;
+            set((s) => ({
+              lots: s.lots.flatMap((l) => {
+                if (left <= 0 || l.godownId !== from || l.varietyId !== item.slice(6) || l.kgLeft <= 0) return [l];
+                const take = Math.min(left, l.kgLeft);
+                left -= take;
+                if (take === l.kgLeft) return [{ ...l, godownId: to }];
+                return [{ ...l, kgLeft: l.kgLeft - take, kgIn: l.kgIn - take }, { ...l, id: `${l.id}-T`, godownId: to, kgIn: take, kgLeft: take }];
+              }),
+            }));
+          }
+          log(`Stock transfer ${kgv} kg ${item} ${from} → ${to}`, ref);
+        },
+
         addRecord: (collection, record) => {
           set((s) => ({ [collection]: [record, ...(s[collection] as unknown[])] }) as Partial<Db>);
           log(`Added record to ${String(collection)}`, (record as { id?: string }).id ?? "");
@@ -472,7 +508,7 @@ export const useDb = create<Db>()(
       };
     },
     {
-      name: "dhanerp-db-v1",
+      name: "dhanerp-db-v4",
       storage: createJSONStorage(() => localStorage),
       version: 1,
       partialize: (s) => {

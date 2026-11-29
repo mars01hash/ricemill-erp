@@ -232,7 +232,7 @@ export function periodPL(db: DbState, from: string, to: string) {
   const maintenance = opex("maintenance");
   const transport = Math.round(sales * 0.004);
   const admin = 380_000 * months;
-  const depreciation = Math.round((db.fixedAssets * 0.08) / 12) * months;
+  const depreciation = Math.round((db.fixedAssets * 0.05) / 12) * months;
   const gross = sales + bySales - paddyConsumed - processing;
   const net = gross - salary - interest - maintenance - transport - admin - depreciation;
   return { sales, bySales, revenue: sales + bySales, paddyConsumed, processing, gross, salary, interest, maintenance, transport, admin, depreciation, net, milled };

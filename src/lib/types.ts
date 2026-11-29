@@ -341,6 +341,7 @@ export interface ContractJob {
   riceReturnedKg: number;
   status: "received" | "milling" | "ready" | "delivered";
   billed: number;
+  deliveredOn?: string;
 }
 
 export interface Licence {

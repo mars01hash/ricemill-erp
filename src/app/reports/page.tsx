@@ -1,0 +1,119 @@
+"use client";
+
+import { BadgeCheck, Factory, FileDown, FileSpreadsheet, Landmark, Search, ShoppingCart, Warehouse, Wheat } from "lucide-react";
+import { useMemo, useState } from "react";
+import { PrintTable, downloadCsv } from "@/components/finance-common";
+import { REPORTS, REPORT_GROUPS, type ReportDef, type ReportGroup } from "@/components/finance-reports";
+import { DocHeader, PrintSheet } from "@/components/shell";
+import { Badge, Button, Card, Input, Modal, PageHeader } from "@/components/ui";
+import { DEMO_TODAY } from "@/lib/config";
+import { useT } from "@/lib/i18n";
+import { useDb } from "@/lib/store";
+
+const GROUP_ICON: Record<ReportGroup, React.ComponentType<{ size?: number; className?: string }>> = {
+  Procurement: Wheat,
+  Production: Factory,
+  Inventory: Warehouse,
+  Sales: ShoppingCart,
+  Finance: Landmark,
+  Compliance: BadgeCheck,
+};
+
+export default function ReportsPage() {
+  const t = useT();
+  const [q, setQ] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const shown = useMemo(() => {
+    const qq = q.trim().toLowerCase();
+    return REPORTS.filter((r) => !qq || `${r.title} ${r.desc} ${r.group}`.toLowerCase().includes(qq));
+  }, [q]);
+  const current = REPORTS.find((r) => r.id === openId) ?? null;
+
+  return (
+    <div>
+      <PageHeader
+        title={t("Reports")}
+        subtitle={`${REPORTS.length} ${t("standard reports, exportable to PDF and Excel")}`}
+        actions={
+          <div className="relative">
+            <Search size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
+            <Input placeholder="Search reports..." value={q} onChange={(e) => setQ(e.target.value)} className="!w-64 pl-8" />
+          </div>
+        }
+      />
+      <div className="space-y-6">
+        {REPORT_GROUPS.map((g) => {
+          const items = shown.filter((r) => r.group === g);
+          if (!items.length) return null;
+          const Icon = GROUP_ICON[g];
+          return (
+            <section key={g}>
+              <h2 className="mb-2.5 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted">
+                <Icon size={16} className="text-brand" /> {t(g)}
+                <span className="font-normal normal-case">({items.length})</span>
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {items.map((r) => (
+                  <button key={r.id} onClick={() => setOpenId(r.id)} className="group text-left">
+                    <Card className="h-full transition group-hover:border-brand/50 group-hover:shadow-md">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="font-medium text-ink group-hover:text-brand">{r.title}</div>
+                        <FileSpreadsheet size={16} className="shrink-0 text-muted group-hover:text-brand" />
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-muted">{r.desc}</p>
+                      <div className="mt-3">
+                        <Badge>{r.period}</Badge>
+                      </div>
+                    </Card>
+                  </button>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+        {shown.length === 0 && <div className="py-12 text-center text-sm text-muted">No report matches &ldquo;{q}&rdquo;</div>}
+      </div>
+      {current && <ReportModal report={current} onClose={() => setOpenId(null)} />}
+    </div>
+  );
+}
+
+function ReportModal({ report, onClose }: { report: ReportDef; onClose: () => void }) {
+  const db = useDb();
+  const data = useMemo(() => report.build(db), [report, db]);
+  const no = `RPT-${DEMO_TODAY.replace(/-/g, "").slice(2)}-${String(REPORTS.indexOf(report) + 1).padStart(2, "0")}`;
+  return (
+    <Modal
+      open
+      wide
+      onClose={onClose}
+      title={report.title}
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => downloadCsv(report.title, data)}>
+            <FileSpreadsheet size={16} /> Export Excel
+          </Button>
+          <Button onClick={() => window.print()}>
+            <FileDown size={16} /> Export PDF
+          </Button>
+        </>
+      }
+    >
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted">
+        <Badge tone="brand">{report.group}</Badge>
+        <span>{report.period}</span>
+        <span>·</span>
+        <span>{data.rows.length} rows</span>
+      </div>
+      <PrintSheet hideButton>
+        <DocHeader title={report.title} no={no} date={DEMO_TODAY} />
+        <div className="mb-2 text-[12px]">
+          Period: <b>{report.period}</b> · {report.desc}
+        </div>
+        <PrintTable data={data} maxRows={250} />
+        {data.note && <p className="mt-2 text-[11px] text-black/70">{data.note}</p>}
+        <div className="mt-6 text-[10px] text-black/50">System generated by DhanERP. Figures in BDT; 1 maund = 40 kg.</div>
+      </PrintSheet>
+    </Modal>
+  );
+}
