@@ -607,9 +607,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </aside>
         </div>
       )}
-      <div className="lg:pl-[248px]">
+      <div className="flex min-h-screen flex-col lg:pl-[248px]">
         <Topbar onSearch={() => setPalette(true)} />
-        <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:py-8">{children}</main>
         <AppFooter />
       </div>
       <CommandPalette open={palette} onClose={() => setPalette(false)} />
