@@ -136,17 +136,17 @@ function OwnerDashboard() {
       />
 
       {/* Impact hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#1c3528] bg-[#0c1d15] text-white shadow-sm">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#34c47c]/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-[#d6a548]/10 blur-3xl" />
+      <section className="relative overflow-hidden rounded-2xl border border-[#22345a] bg-[#0f1d33] text-white shadow-sm">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#4f5ef0]/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-[#2f6bf5]/15 blur-3xl" />
         <div className="relative flex flex-col gap-1 px-6 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="rounded-md bg-[#d6a548] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#2b1d05]">{t("Impact")}</span>
+            <span className="rounded-md bg-gradient-to-r from-[#4f5ef0] to-[#2f6bf5] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-white">{t("Impact")}</span>
             <span className="text-[14px] font-semibold">{t("Impact this month")}</span>
           </div>
-          <span className="text-[12.5px] text-[#9fb5aa]">{B("What DhanERP caught and controlled · November 2026", "ধানইআরপি যা ধরেছে ও নিয়ন্ত্রণ করেছে · নভেম্বর ২০২৬")}</span>
+          <span className="text-[12.5px] text-[#a3b1cc]">{B("What TB-ERP caught and controlled · November 2026", "টিবি-ইআরপি যা ধরেছে ও নিয়ন্ত্রণ করেছে · নভেম্বর ২০২৬")}</span>
         </div>
-        <div className="relative grid grid-cols-2 gap-px bg-white/[0.06] lg:grid-cols-4 [&>*]:bg-[#0c1d15]">
+        <div className="relative grid grid-cols-2 gap-px bg-white/[0.06] lg:grid-cols-4 [&>*]:bg-[#0f1d33]">
           <ImpactTile icon={<ShieldAlert size={17} />} label={t("Leakage flagged")} value={tkShort(d.leakMonth.reduce((a, l) => a + l.amount, 0))} sub={B(`${d.leakMonth.length} cases: yield, tare, godown`, `${d.leakMonth.length}টি ঘটনা: উৎপাদন, ওজন, গুদাম`)} href="/leakage/" />
           <ImpactTile icon={<HandCoins size={17} />} label={t("Dues recovered")} value={tkShort(d.collectedMonth)} sub={B("Collections with SMS reminders", "এসএমএস তাগাদাসহ আদায়")} href="/collections/" />
           <ImpactTile icon={<ReceiptText size={17} />} label={t("Cheques due this week")} value={tkShort(d.chqWeek.reduce((a, c) => a + c.amount, 0))} sub={B(`${d.chqWeek.length} post-dated cheques to deposit`, `${d.chqWeek.length}টি অগ্রিম তারিখের চেক`)} href="/cheques/" />
@@ -341,13 +341,13 @@ function OwnerDashboard() {
 
 function ImpactTile({ icon, label, value, sub, href }: { icon: React.ReactNode; label: string; value: string; sub: string; href: string }) {
   return (
-    <Link prefetch={false} href={href} className="group block px-6 py-5 transition hover:bg-[#12291e]">
-      <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#9fb5aa]">
-        <span className="text-[#e3b75e]">{icon}</span>
+    <Link prefetch={false} href={href} className="group block px-6 py-5 transition hover:bg-[#16264a]">
+      <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#a3b1cc]">
+        <span className="text-[#8fb0ff]">{icon}</span>
         {label}
       </div>
       <div className="num mt-2 text-[28px] font-semibold leading-none tracking-tight text-white">{value}</div>
-      <div className="mt-2 flex items-center gap-1 text-[12px] text-[#9fb5aa]">
+      <div className="mt-2 flex items-center gap-1 text-[12px] text-[#a3b1cc]">
         <span className="leading-snug">{sub}</span>
         <ArrowRight size={12} className="shrink-0 opacity-0 transition group-hover:opacity-100" />
       </div>

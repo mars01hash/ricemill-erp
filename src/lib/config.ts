@@ -1,8 +1,8 @@
 // Branding and tenant settings. Change these to rebrand the demo.
 export const BRAND = {
-  product: "DhanERP",
-  productBn: "ধানইআরপি",
-  tagline: "Rice Mill ERP",
+  product: "TB-ERP",
+  productBn: "টিবি-ইআরপি",
+  tagline: "Rice Mill ERP · by TechBeez",
   company: "Karnaphuli Auto Rice Mills Ltd.",
   companyBn: "কর্ণফুলী অটো রাইস মিলস লিমিটেড",
   address: "BSCIC Industrial Area, Kalurghat, Chattogram",

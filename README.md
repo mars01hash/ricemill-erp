@@ -1,4 +1,4 @@
-# DhanERP: Rice Mill ERP (client demo)
+# TB-ERP: Rice Mill ERP by TechBeez (client demo)
 
 A clickable demo of a rice mill ERP for an automatic rice mill in Bangladesh: parboiled and atap rice, BDT, maund (40 kg), dadon, aratdars, bKash, CC loans and Mushak invoices.
 It runs entirely in the browser on six months of generated sample data, so there's no server, database or login.
@@ -22,7 +22,7 @@ This produces the `out/` folder. Upload it to any static host (Vercel, Netlify, 
 
 ## Rebrand
 
-Edit `src/lib/config.ts`. It holds the product name, client mill name, address, BIN and capacity.
+Edit `src/lib/config.ts`. It holds the product name, client mill name, address, BIN and capacity. Brand colours (TechBeez navy `#0f1d33`, blue `#2563eb`, indigo `#4f5ef0`) live in `src/app/globals.css`; the logo mark is `src/components/logo.tsx` and the favicon `src/app/icon.svg`.
 
 ## Before every demo
 

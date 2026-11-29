@@ -9,21 +9,23 @@
    categorical palette (dataviz reference instance).
 ------------------------------------------------------------------- */
 :root {
-  --bg: #f4f6f5;
+  --bg: #f4f6fa;
   --card: #ffffff;
-  --card-2: #f7f9f8;
-  --card-3: #eef2f0;
-  --border: #e3e8e5;
-  --border-strong: #d2d9d5;
-  --text: #0f1a14;
-  --text-2: #3d4a43;
-  --muted: #6b7a72;
+  --card-2: #f7f9fc;
+  --card-3: #eef2f8;
+  --border: #e2e7f0;
+  --border-strong: #d0d8e5;
+  --text: #0f1d33;
+  --text-2: #3a4a63;
+  --muted: #66748c;
 
-  --brand: #0d7a4c;
-  --brand-2: #0a6640;
+  /* TechBeez blue (wordmark "Beez") */
+  --brand: #2563eb;
+  --brand-2: #1d4ed8;
   --brand-ink: #ffffff;
-  --brand-soft: #e7f4ed;
-  --brand-ring: rgba(13, 122, 76, 0.22);
+  --brand-soft: #eaf0fe;
+  --brand-ring: rgba(37, 99, 235, 0.22);
+  --indigo: #4f5ef0;
 
   --gold: #a8690c;
   --gold-2: #c98a1e;
@@ -38,13 +40,13 @@
   --info: #2160c4;
   --info-soft: #e9f0fc;
 
-  /* sidebar (dark in both themes) */
-  --side: #0c1d15;
-  --side-2: #12291e;
-  --side-border: #1c3528;
-  --side-text: #c4d3cb;
-  --side-muted: #7e968a;
-  --side-active: #4ade80;
+  /* sidebar: TechBeez navy (wordmark "Tech"), dark in both themes */
+  --side: #0f1d33;
+  --side-2: #16264a;
+  --side-border: #22345a;
+  --side-text: #c5d0e4;
+  --side-muted: #8193b3;
+  --side-active: #6d8bff;
 
   /* charts: validated categorical slots, light surface #ffffff */
   --series-1: #2a78d6;
@@ -52,8 +54,8 @@
   --series-3: #1baf7a;
   --series-4: #eda100;
   --series-5: #e87ba4;
-  --grid: #edf0ee;
-  --axis: #8a978f;
+  --grid: #edf0f5;
+  --axis: #8792a6;
   --critical: #d03b3b;
 
   /* legacy aliases used by module pages */
@@ -61,29 +63,30 @@
   --chart-2: var(--series-2);
   --chart-3: var(--series-3);
   --chart-4: var(--series-4);
-  --chart-5: #a3b0a8;
+  --chart-5: #a5afc0;
 
-  --shadow-xs: 0 1px 2px rgba(15, 26, 20, 0.04);
-  --shadow-sm: 0 1px 3px rgba(15, 26, 20, 0.06), 0 1px 2px rgba(15, 26, 20, 0.04);
-  --shadow-lg: 0 16px 40px -12px rgba(15, 26, 20, 0.22), 0 4px 12px -4px rgba(15, 26, 20, 0.08);
+  --shadow-xs: 0 1px 2px rgba(15, 29, 51, 0.05);
+  --shadow-sm: 0 1px 3px rgba(15, 29, 51, 0.07), 0 1px 2px rgba(15, 29, 51, 0.04);
+  --shadow-lg: 0 16px 40px -12px rgba(15, 29, 51, 0.25), 0 4px 12px -4px rgba(15, 29, 51, 0.08);
 }
 
 [data-theme="dark"] {
-  --bg: #0a0f0c;
-  --card: #121916;
-  --card-2: #161f1b;
-  --card-3: #1c2722;
-  --border: #223029;
-  --border-strong: #2d3d35;
-  --text: #e8eeea;
-  --text-2: #bccac2;
-  --muted: #8a9a91;
+  --bg: #0a101c;
+  --card: #111a2b;
+  --card-2: #152036;
+  --card-3: #1b2740;
+  --border: #22304a;
+  --border-strong: #2e3e5d;
+  --text: #e7ecf5;
+  --text-2: #bac6da;
+  --muted: #8a97ae;
 
-  --brand: #34c47c;
-  --brand-2: #4ad18c;
-  --brand-ink: #04140b;
-  --brand-soft: #12301f;
-  --brand-ring: rgba(52, 196, 124, 0.28);
+  --brand: #5b8cff;
+  --brand-2: #7aa2ff;
+  --brand-ink: #071226;
+  --brand-soft: #172a52;
+  --brand-ring: rgba(91, 140, 255, 0.3);
+  --indigo: #7b87ff;
 
   --gold: #e3ac4d;
   --gold-2: #e3ac4d;
@@ -98,19 +101,19 @@
   --info: #7fa9f5;
   --info-soft: #172443;
 
-  --side: #070d0a;
-  --side-2: #0e1813;
-  --side-border: #17251e;
+  --side: #070d19;
+  --side-2: #0e1729;
+  --side-border: #18243b;
 
-  /* charts: dark steps of the same slots, validated on surface #121916 */
+  /* charts: dark steps of the same slots, validated on a dark surface */
   --series-1: #3987e5;
   --series-2: #d95926;
   --series-3: #199e70;
   --series-4: #c98500;
   --series-5: #d55181;
-  --grid: #1d2823;
-  --axis: #7d8c84;
-  --chart-5: #5d6b64;
+  --grid: #1c2840;
+  --axis: #7c8aa3;
+  --chart-5: #5c6a82;
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
@@ -131,6 +134,7 @@
   --color-brand-2: var(--brand-2);
   --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
+  --color-indigo: var(--indigo);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
   --color-danger: var(--danger);

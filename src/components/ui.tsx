@@ -146,7 +146,7 @@ export function Stat({ label, value, sub, tone, icon, delta, spark }: { label: s
 type BtnVariant = "primary" | "secondary" | "ghost" | "danger" | "gold";
 const btnCls: Record<BtnVariant, string> = {
   primary: "bg-brand text-brand-ink shadow-xs hover:bg-brand-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]",
-  gold: "bg-gold text-white shadow-xs hover:opacity-90 dark:text-black",
+  gold: "bg-indigo text-white shadow-xs hover:opacity-90 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] dark:text-[#071226]",
   secondary: "border border-line-strong bg-card text-ink shadow-xs hover:bg-card-2",
   ghost: "text-ink-2 hover:bg-card-3 hover:text-ink",
   danger: "bg-danger text-white shadow-xs hover:opacity-90 dark:text-black",
@@ -279,7 +279,7 @@ export function Modal({ open, onClose, title, description, children, footer, wid
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#07110c]/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-6" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#0a1220]/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-6" onClick={onClose}>
       <div
         className={cn("animate-in flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-card shadow-lg sm:rounded-2xl", wide ? "sm:max-w-4xl" : "sm:max-w-lg")}
         onClick={(e) => e.stopPropagation()}
@@ -367,8 +367,8 @@ export function Toast({ msg, onDone }: { msg: string | null; onDone: () => void 
   }, [msg, onDone]);
   if (!msg) return null;
   return (
-    <div className="animate-in fixed bottom-5 left-1/2 z-[60] flex max-w-[92vw] -translate-x-1/2 items-center gap-2.5 rounded-xl border border-white/10 bg-[#0f1a14] px-4 py-3 text-[13px] text-white shadow-lg dark:bg-[#e8eeea] dark:text-[#0f1a14]">
-      <span className="h-2 w-2 shrink-0 rounded-full bg-[#4ade80]" />
+    <div className="animate-in fixed bottom-5 left-1/2 z-[60] flex max-w-[92vw] -translate-x-1/2 items-center gap-2.5 rounded-xl border border-white/10 bg-[#0f1d33] px-4 py-3 text-[13px] text-white shadow-lg dark:bg-[#e7ecf5] dark:text-[#0f1d33]">
+      <span className="h-2 w-2 shrink-0 rounded-full bg-[#6d8bff]" />
       {msg}
     </div>
   );

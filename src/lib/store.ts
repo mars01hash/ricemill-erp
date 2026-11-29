@@ -350,7 +350,7 @@ export const useDb = create<Db>()(
           set((s) => ({ orders: [...s.orders, order], approvals }));
           log(needsApproval ? "Order blocked: credit limit, sent for approval" : "Sales order confirmed", id);
           if (needsApproval)
-            sendSms("Owner", "01711-000000", `Approval needed: ${id} for ${c.name}, ৳${subtotal.toLocaleString("en-IN")} exceeds credit limit. Open DhanERP to approve.`);
+            sendSms("Owner", "01711-000000", `Approval needed: ${id} for ${c.name}, ৳${subtotal.toLocaleString("en-IN")} exceeds credit limit. Open TB-ERP to approve.`);
           return { id, needsApproval };
         },
 

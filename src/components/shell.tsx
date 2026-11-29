@@ -44,6 +44,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { BRAND, DEMO_TODAY } from "@/lib/config";
 import { useT } from "@/lib/i18n";
+import { Logo, LogoMark } from "@/components/logo";
 import { NAV, ROLES, type NavItem } from "@/lib/nav";
 import { setActingRole, useDb, useUi } from "@/lib/store";
 import type { Role } from "@/lib/types";
@@ -80,20 +81,6 @@ function initials(name: string) {
 /* ------------------------------------------------------------------ */
 /* Sidebar                                                             */
 /* ------------------------------------------------------------------ */
-function Logo() {
-  return (
-    <div className="flex items-center gap-3">
-      <div className="grid h-9 w-9 place-items-center rounded-[10px] bg-gradient-to-br from-[#34c47c] to-[#0d7a4c] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
-        <Wheat size={19} strokeWidth={2.2} />
-      </div>
-      <div className="leading-tight">
-        <div className="text-[15px] font-semibold tracking-tight text-white">{BRAND.product}</div>
-        <div className="text-[11px] text-side-muted">{BRAND.tagline}</div>
-      </div>
-    </div>
-  );
-}
-
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const role = useUi((s) => s.role);
   const path = usePathname();
@@ -146,7 +133,7 @@ function SidebarFooter() {
   return (
     <div className="border-t border-side-line p-3">
       <div className="flex items-center gap-3 rounded-lg px-2 py-2">
-        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#d6a548] text-[12px] font-semibold text-[#2b1d05]">{initials(person.person)}</div>
+        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#6d8bff] to-[#4f5ef0] text-[12px] font-semibold text-white">{initials(person.person)}</div>
         <div className="min-w-0 leading-tight">
           <div className="truncate text-[13px] font-medium text-white">{person.person}</div>
           <div className="truncate text-[11.5px] text-side-muted">{person.label}</div>
@@ -188,7 +175,7 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
     onClose();
   };
   return (
-    <div className="fixed inset-0 z-[80] flex items-start justify-center bg-[#07110c]/50 p-4 pt-[12vh] backdrop-blur-[2px]" onClick={onClose}>
+    <div className="fixed inset-0 z-[80] flex items-start justify-center bg-[#0a1220]/55 p-4 pt-[12vh] backdrop-blur-[2px]" onClick={onClose}>
       <div className="animate-in w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-card shadow-lg" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 border-b border-line px-4">
           <Search size={18} className="text-muted" />
@@ -261,7 +248,7 @@ function RoleMenu() {
   return (
     <div className="relative" ref={ref}>
       <button onClick={() => setOpen((o) => !o)} className="flex h-9 items-center gap-2 rounded-lg border border-line-strong bg-card pl-1 pr-2 shadow-xs transition hover:bg-card-2" aria-label="Switch role">
-        <span className="grid h-7 w-7 place-items-center rounded-md bg-[#d6a548] text-[11px] font-semibold text-[#2b1d05]">{initials(person.person)}</span>
+        <span className="grid h-7 w-7 place-items-center rounded-md bg-gradient-to-br from-[#6d8bff] to-[#4f5ef0] text-[11px] font-semibold text-white">{initials(person.person)}</span>
         <span className="hidden whitespace-nowrap text-left leading-tight xl:block">
           <span className="block text-[12.5px] font-medium text-ink">{person.label}</span>
         </span>
@@ -456,9 +443,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return (
       <div className="grid min-h-screen place-items-center bg-bg">
         <div className="flex flex-col items-center gap-3 text-muted">
-          <div className="grid h-12 w-12 animate-pulse place-items-center rounded-xl bg-gradient-to-br from-[#34c47c] to-[#0d7a4c] text-white">
-            <Wheat size={24} />
-          </div>
+          <LogoMark size={52} className="animate-pulse" />
           <span className="text-sm">Loading {BRAND.product}…</span>
         </div>
       </div>
@@ -467,7 +452,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const sidebar = (onNav?: () => void) => (
     <div className="flex h-full flex-col bg-side">
       <div className="flex h-[60px] items-center justify-between border-b border-side-line px-5">
-        <Logo />
+        <Logo onDark sub="by TechBeez" />
         {onNav && (
           <button onClick={onNav} className="rounded-md p-1 text-side-muted hover:text-white lg:hidden" aria-label="Close menu">
             <X size={18} />
@@ -506,7 +491,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 export function PrintSheet({ children, hideButton }: { children: ReactNode; hideButton?: boolean }) {
   return (
     <div>
-      <div className="print-area overflow-x-auto rounded-xl border border-line bg-white p-7 text-[13px] text-black shadow-xs">{children}</div>
+      <div className="print-area overflow-x-auto rounded-xl border border-line bg-white p-7 text-[13px] text-black shadow-xs">
+        {children}
+        <div className="mt-6 flex items-center justify-between border-t border-gray-200 pt-2 text-[10px] text-gray-500">
+          <span>Computer-generated document</span>
+          <span>Generated by TB-ERP · TechBeez</span>
+        </div>
+      </div>
       <div className={hideButton ? "hidden" : "no-print mt-4 flex justify-end"}>
         <button onClick={() => window.print()} className="inline-flex h-9 items-center rounded-lg bg-brand px-4 text-[13.5px] font-medium text-brand-ink shadow-xs hover:bg-brand-2">
           Print
@@ -518,9 +509,9 @@ export function PrintSheet({ children, hideButton }: { children: ReactNode; hide
 
 export function DocHeader({ title, no, date }: { title: string; no: string; date: string }) {
   return (
-    <div className="mb-5 flex items-start justify-between border-b-2 border-[#0d7a4c] pb-4">
+    <div className="mb-5 flex items-start justify-between border-b-2 border-[#2563eb] pb-4">
       <div className="flex items-start gap-3">
-        <div className="grid h-10 w-10 place-items-center rounded-lg bg-[#0d7a4c] text-white">
+        <div className="grid h-10 w-10 place-items-center rounded-lg bg-[#0f1d33] text-white">
           <Wheat size={20} />
         </div>
         <div>
@@ -532,7 +523,7 @@ export function DocHeader({ title, no, date }: { title: string; no: string; date
         </div>
       </div>
       <div className="text-right">
-        <div className="text-[15px] font-bold uppercase tracking-wide text-[#0d7a4c]">{title}</div>
+        <div className="text-[15px] font-bold uppercase tracking-wide text-[#2563eb]">{title}</div>
         <div className="text-[11.5px] text-gray-600">No: {no}</div>
         <div className="text-[11.5px] text-gray-600">Date: {fmtDate(date)}</div>
       </div>

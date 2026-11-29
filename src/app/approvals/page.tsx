@@ -69,7 +69,7 @@ export default function ApprovalsPage() {
             <div className="overflow-hidden rounded-[1.6rem] bg-bg">
               <div className="flex items-center justify-between bg-brand px-4 py-2 text-[11px] text-white dark:text-black">
                 <span>9:41</span>
-                <span className="flex items-center gap-1"><Smartphone size={11} /> DhanERP</span>
+                <span className="flex items-center gap-1"><Smartphone size={11} /> TB-ERP</span>
               </div>
               <div className="space-y-2 p-3">
                 {pending.slice(0, 3).map((a) => (
