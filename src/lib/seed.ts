@@ -108,7 +108,7 @@ const V_WEIGHTS = [22, 10, 14, 14, 8, 7, 7, 6, 5, 4, 3];
 const GODOWNS: Godown[] = [
   { id: "G1", name: "Paddy Godown 1", kind: "paddy", capacityKg: 1_500_000 },
   { id: "G2", name: "Paddy Godown 2 (Chatal side)", kind: "paddy", capacityKg: 1_000_000 },
-  { id: "G3", name: "Finished Rice Godown", kind: "rice", capacityKg: 1_200_000 },
+  { id: "G3", name: "Finished Rice Godown", kind: "rice", capacityKg: 2_400_000 },
   { id: "G4", name: "Depot - Pahartali", kind: "rice", capacityKg: 400_000 },
   { id: "G5", name: "By-product Yard", kind: "byproduct", capacityKg: 600_000 },
   { id: "G6", name: "Bag & Packaging Store", kind: "bags", capacityKg: 0 },

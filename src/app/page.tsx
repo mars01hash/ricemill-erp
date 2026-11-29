@@ -50,6 +50,8 @@ function OwnerDashboard() {
   const db = useDb();
   const t = useT();
   const role = useUi((s) => s.role);
+  const lang = useUi((s) => s.lang);
+  const B = (en: string, bn: string) => (lang === "bn" ? bn : en);
   const person = ROLES.find((r) => r.id === role)!;
 
   const d = useMemo(() => {
@@ -111,14 +113,14 @@ function OwnerDashboard() {
     <div>
       <PageHeader
         title={t("Owner Dashboard")}
-        subtitle={`Assalamu alaikum, ${person.person.split(" ").slice(-2).join(" ")}. Here is the mill at a glance.`}
+        subtitle={B(`Assalamu alaikum, ${person.person.split(" ").slice(-2).join(" ")}. Here is the mill at a glance.`, `আসসালামু আলাইকুম, ${person.person.split(" ").slice(-2).join(" ")}। এক নজরে আপনার মিল।`)}
         actions={
           <>
             <Link prefetch={false} href="/gate/" className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-2 text-sm font-medium text-ink hover:bg-card-2">
               <Scale size={15} /> {t("New gate entry")}
             </Link>
             <Link prefetch={false} href="/margin/" className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white dark:text-black">
-              Should I buy paddy today?
+              {B("Should I buy paddy today?", "আজ কি ধান কিনব?")}
             </Link>
           </>
         }
@@ -128,22 +130,22 @@ function OwnerDashboard() {
       <section className="mb-5 rounded-xl border border-gold/30 bg-gradient-to-br from-gold-soft to-card p-4">
         <div className="mb-3 flex items-center gap-2">
           <span className="rounded-md bg-gold px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white dark:text-black">{t("Impact")}</span>
-          <span className="text-sm font-semibold text-ink">{t("Impact this month")}: what DhanERP caught and controlled</span>
+          <span className="text-sm font-semibold text-ink">{t("Impact this month")}: {B("what DhanERP caught and controlled", "ধানইআরপি যা ধরেছে ও নিয়ন্ত্রণ করেছে")}</span>
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <ImpactTile icon={<ShieldAlert size={18} />} label={t("Leakage flagged")} value={tkShort(d.leakMonth)} sub="Low yield, tare mismatch, godown shortage" href="/leakage/" />
-          <ImpactTile icon={<HandCoins size={18} />} label={t("Dues recovered")} value={tkShort(d.collectedMonth)} sub="Collections with SMS reminders" href="/collections/" />
-          <ImpactTile icon={<ReceiptText size={18} />} label={t("Cheques due this week")} value={tkShort(d.chqWeek.reduce((a, c) => a + c.amount, 0))} sub={`${d.chqWeek.length} post-dated cheques to deposit`} href="/cheques/" />
-          <ImpactTile icon={<Landmark size={18} />} label={t("Drawing power available")} value={tkShort(Math.max(0, d.dp.available))} sub={`CC used ${pct(d.dp.utilisation, 0)} of drawing power`} href="/bank/" />
+          <ImpactTile icon={<ShieldAlert size={18} />} label={t("Leakage flagged")} value={tkShort(d.leakMonth)} sub={B("Low yield, tare mismatch, godown shortage", "কম উৎপাদন, ট্রাকের ওজন গরমিল, গুদামে ঘাটতি")} href="/leakage/" />
+          <ImpactTile icon={<HandCoins size={18} />} label={t("Dues recovered")} value={tkShort(d.collectedMonth)} sub={B("Collections with SMS reminders", "এসএমএস তাগাদাসহ আদায়")} href="/collections/" />
+          <ImpactTile icon={<ReceiptText size={18} />} label={t("Cheques due this week")} value={tkShort(d.chqWeek.reduce((a, c) => a + c.amount, 0))} sub={B(`${d.chqWeek.length} post-dated cheques to deposit`, `${d.chqWeek.length}টি অগ্রিম তারিখের চেক জমা দিতে হবে`)} href="/cheques/" />
+          <ImpactTile icon={<Landmark size={18} />} label={t("Drawing power available")} value={tkShort(Math.max(0, d.dp.available))} sub={B(`CC used ${pct(d.dp.utilisation, 0)} of drawing power`, `সিসি ব্যবহৃত ${pct(d.dp.utilisation, 0)}`)} href="/bank/" />
         </div>
       </section>
 
       {/* Today */}
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label={t("Paddy received")} value={tons(d.today.paddyInKg)} sub={`${maund(d.today.paddyInKg)} · yesterday ${tons(d.yest.paddyInKg)}`} icon={<Wheat size={16} />} />
-        <Stat label={t("Paddy milled")} value={tons(d.yest.paddyMilledKg)} sub={`Yesterday · ${db.batches.filter((b) => b.status !== "completed").length} batches running/planned today`} icon={<Factory size={16} />} />
-        <Stat label={t("Yield") + " (30 days)"} value={pct(avgYield)} sub="Head rice on paddy weight" icon={<Boxes size={16} />} tone="gold" />
-        <Stat label={t("Sales value")} value={tkShort(d.today.salesValue + d.today.byproductSales)} sub={`Today · yesterday ${tkShort(d.yest.salesValue + d.yest.byproductSales)}`} icon={<ShoppingCart size={16} />} />
+        <Stat label={t("Paddy received")} value={tons(d.today.paddyInKg)} sub={`${maund(d.today.paddyInKg)} · ${B("yesterday", "গতকাল")} ${tons(d.yest.paddyInKg)}`} icon={<Wheat size={16} />} />
+        <Stat label={t("Paddy milled")} value={tons(d.yest.paddyMilledKg)} sub={B(`Yesterday · ${db.batches.filter((b) => b.status !== "completed").length} batches running/planned today`, `গতকাল · আজ ${db.batches.filter((b) => b.status !== "completed").length}টি ব্যাচ চলছে/পরিকল্পিত`)} icon={<Factory size={16} />} />
+        <Stat label={t("Yield") + B(" (30 days)", " (৩০ দিন)")} value={pct(avgYield)} sub={B("Head rice on paddy weight", "ধানের ওজনে চালের হার")} icon={<Boxes size={16} />} tone="gold" />
+        <Stat label={t("Sales value")} value={tkShort(d.today.salesValue + d.today.byproductSales)} sub={`${B("Today · yesterday", "আজ · গতকাল")} ${tkShort(d.yest.salesValue + d.yest.byproductSales)}`} icon={<ShoppingCart size={16} />} />
       </div>
 
       <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
@@ -155,7 +157,7 @@ function OwnerDashboard() {
       </div>
 
       <div className="mb-5 grid gap-4 xl:grid-cols-3">
-        <Card title="Sales vs paddy purchase (6 months)" className="xl:col-span-2">
+        <Card title={B("Sales vs paddy purchase (6 months)", "বিক্রয় বনাম ধান ক্রয় (৬ মাস)")} className="xl:col-span-2">
           <div className="h-64">
             <ResponsiveContainer>
               <BarChart data={d.months.map((m) => ({ m: monthLabel(m.date), Sales: Math.round((m.salesValue + m.byproductSales) / 1e5), Purchase: Math.round(m.paddyCost / 1e5) }))}>
@@ -185,13 +187,13 @@ function OwnerDashboard() {
       </div>
 
       <div className="mb-5 grid gap-4 xl:grid-cols-3">
-        <Card title="Daily yield, last 30 milling days" className="xl:col-span-2">
+        <Card title={B("Daily yield, last 30 milling days", "দৈনিক উৎপাদন হার, শেষ ৩০ দিন")} className="xl:col-span-2">
           <div className="h-56">
             <ResponsiveContainer>
               <LineChart data={d.last30.map((s) => ({ d: fmtDay(s.date), y: Number(s.yieldPct.toFixed(2)) }))}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis dataKey="d" tick={axis} axisLine={false} tickLine={false} interval={3} />
-                <YAxis domain={[60, 67]} tick={axis} axisLine={false} tickLine={false} unit="%" width={44} />
+                <YAxis domain={[58, 68]} ticks={[58, 60, 62, 64, 66, 68]} tick={axis} axisLine={false} tickLine={false} unit="%" width={44} />
                 <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} formatter={(v) => `${v}%`} />
                 <ReferenceLine y={63} stroke="var(--danger)" strokeDasharray="4 4" label={{ value: "Alert below 63%", fill: "var(--danger)", fontSize: 11, position: "insideBottomRight" }} />
                 <Line type="monotone" dataKey="y" stroke="var(--chart-1)" strokeWidth={2} dot={{ r: 2 }} name="Yield" />
@@ -199,7 +201,7 @@ function OwnerDashboard() {
             </ResponsiveContainer>
           </div>
         </Card>
-        <Card title="Profit per kg by variety (30 days)">
+        <Card title={B("Profit per kg by variety (30 days)", "জাতভিত্তিক কেজিপ্রতি লাভ (৩০ দিন)")}>
           <ul className="space-y-2.5">
             {d.varietyMargin.slice(0, 7).map((v) => (
               <li key={v.name}>
@@ -216,7 +218,7 @@ function OwnerDashboard() {
         </Card>
       </div>
 
-      <Card title="Latest production batches: profit per batch" actions={<Link prefetch={false} href="/production/" className="flex items-center gap-1 text-xs font-medium text-brand">All batches <ArrowRight size={13} /></Link>} pad={false}>
+      <Card title={B("Latest production batches: profit per batch", "সর্বশেষ ব্যাচ: ব্যাচপ্রতি লাভ")} actions={<Link prefetch={false} href="/production/" className="flex items-center gap-1 text-xs font-medium text-brand">All batches <ArrowRight size={13} /></Link>} pad={false}>
         <Table
           rowKey={(r) => r.b.id}
           rows={d.recentBatches}

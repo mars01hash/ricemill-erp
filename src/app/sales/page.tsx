@@ -13,9 +13,9 @@ import type { OrderLine, OrderStatus, PayMethod, SalesOrder } from "@/lib/types"
 import { addDays, fmtDate, kg, num, tk, tkShort, tons } from "@/lib/util";
 
 const ST: Record<OrderStatus, { label: string; tone: "danger" | "info" | "gold" | "ok" | "neutral" }> = {
-  pending_approval: { label: "Awaiting approval", tone: "danger" },
+  pending_approval: { label: "Needs approval", tone: "danger" },
   confirmed: { label: "To deliver", tone: "info" },
-  delivered: { label: "Delivered, to invoice", tone: "gold" },
+  delivered: { label: "To invoice", tone: "gold" },
   invoiced: { label: "Invoiced", tone: "ok" },
   cancelled: { label: "Cancelled", tone: "neutral" },
 };
@@ -49,7 +49,7 @@ export default function SalesPage() {
 
   const rows = useMemo(() => {
     const all = db.orders.slice().reverse();
-    if (tab === "open") return all.filter((o) => o.status !== "invoiced" && o.status !== "cancelled");
+    if (tab === "open") return all.filter((o) => o.status !== "cancelled" && (o.status !== "invoiced" || (o.date === DEMO_TODAY && o.paid < o.total)));
     if (tab === "byproduct") return all.filter((o) => cust(o.customerId)?.type === "byproduct");
     return all.filter((o) => o.date >= addDays(DEMO_TODAY, -30));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -79,10 +79,8 @@ export default function SalesPage() {
           rowKey={(o) => o.id}
           maxRows={60}
           cols={[
-            { key: "id", header: "Order", cell: (o) => <span className="font-medium">{o.id}</span> },
-            { key: "d", header: "Date", cell: (o) => fmtDate(o.date) },
-            { key: "c", header: "Customer", cell: (o) => <span className="block max-w-[220px] truncate">{cust(o.customerId)?.name}</span> },
-            { key: "i", header: "Items", cell: (o) => <span className="block max-w-[240px] truncate text-muted">{o.lines.map((l) => itemLabel(l.item, db.varieties)).join(", ")}</span> },
+            { key: "id", header: "Order", cell: (o) => <div><div className="font-medium">{o.id}</div><div className="text-xs text-muted">{fmtDate(o.date)}</div></div> },
+            { key: "c", header: "Customer / items", cell: (o) => <div className="max-w-[190px]"><div className="truncate">{cust(o.customerId)?.name}</div><div className="truncate text-xs text-muted">{o.lines.map((l) => itemLabel(l.item, db.varieties)).join(", ")}</div></div> },
             { key: "k", header: "Qty", align: "right", cell: (o) => kg(orderKg(o)) },
             { key: "t", header: "Total", align: "right", cell: (o) => tk(o.total) },
             { key: "s", header: "Status", cell: (o) => <Badge tone={ST[o.status].tone}>{ST[o.status].label}</Badge> },

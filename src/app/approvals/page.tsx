@@ -47,7 +47,7 @@ export default function ApprovalsPage() {
                   <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-card-2 p-2.5 text-xs">
                     <div><div className="text-muted">Credit limit</div><b className="num">{tk(c.creditLimit)}</b></div>
                     <div><div className="text-muted">Current dues</div><b className="num">{tk(c.receivable)}</b></div>
-                    <div><div className="text-muted">Exposure incl. open orders</div><b className="num text-danger">{tk(exposure(db, c))}</b></div>
+                    <div><div className="text-muted">After this order</div><b className="num text-danger">{tk(exposure(db, c) + a.amount)}</b></div>
                   </div>
                 )}
                 <div className="mt-3 flex gap-2">

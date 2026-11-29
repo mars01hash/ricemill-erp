@@ -130,7 +130,7 @@ export default function ProductionPage() {
         />
       </Card>
 
-      <NewBatchModal open={newOpen} onClose={() => setNewOpen(false)} onDone={(id) => { setNewOpen(false); setToast(`${id} planned. Paddy issued from godown, oldest lots first (FIFO).`); }} />
+      {newOpen && <NewBatchModal open onClose={() => setNewOpen(false)} onDone={(id) => { setNewOpen(false); setToast(`${id} planned. Paddy issued from godown, oldest lots first (FIFO).`); }} />}
       {completeFor && <CompleteModal id={completeFor} onClose={() => setCompleteFor(null)} onDone={(flag) => { setCompleteFor(null); setDetail(completeFor); setToast(flag ? "Batch completed but FLAGGED for low yield. Owner alerted." : "Batch completed. Stock and costs updated."); }} />}
       {detail && <BatchDetail id={detail} onClose={() => setDetail(null)} />}
       <Toast msg={toast} onDone={() => setToast(null)} />

@@ -43,6 +43,15 @@ Click **Reset demo data** in the top bar. It restores the starting data so the s
 | 9 | Bank & CC Loan | Drawing power, utilisation, one-click **stock statement for the bank**. | "The monthly bank report takes one click." |
 | 10 | Dashboard | Numbers have moved. Switch to Bangla. Toggle dark mode. Show the role switcher: each role sees only its menus. | "It's built for us." |
 
+### Presenter tips (from rehearsal)
+
+- **Margin Calculator:** ask the owner for *his* paddy price today and type it in. Raising Miniket from ৳1,575 to ৳1,700 flips BUY to DON'T BUY.
+- **Gate:** the form preselects the bepari with the most dadon, so the advance adjustment always shows. While the scale digits roll, say "in Phase 2 this reads straight from your weighbridge."
+- **Production:** type head rice ~2,500 kg below the default (e.g. 32,000 instead of 34,560). The traceability shows some lots came in above 17% moisture, which explains the breakage.
+- **Leakage:** pause and ask "How do you find these today?"
+- **Sales:** after invoicing, the order stays on the Open tab today so you can click **Collect** straight away.
+- **Bangla:** the dashboard is fully translated. Deeper screens still mix English for smaller labels.
+
 Other screens to open if asked: Cheques, Collections (ageing + SMS reminders), Accounts (P&L, balance sheet, day book), Reports (PDF/Excel export), Government Supply, Contract Milling, Bags (Jute Packaging Act), QC, HR & Payroll, Maintenance & Utilities, Compliance (licence expiry), Admin (roles matrix, approval rules, audit trail).
 
 ## Structure

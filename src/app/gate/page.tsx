@@ -34,7 +34,7 @@ export default function GatePage() {
     [db.receipts],
   );
   const today = db.receipts.filter((r) => r.date === DEMO_TODAY);
-  const queue = db.receipts.filter((r) => r.status !== "paid");
+  const queue = db.receipts.filter((r) => r.status !== "paid").reverse(); // newest truck first
   const sup = (id: string) => db.suppliers.find((s) => s.id === id);
   const vname = (id: string) => db.varieties.find((v) => v.id === id)?.name ?? id;
 
@@ -128,7 +128,7 @@ export default function GatePage() {
         />
       </Card>
 
-      <NewEntryModal open={newOpen} onClose={() => setNewOpen(false)} onDone={(id) => { setNewOpen(false); setToast(`${id} weighed. Sent to QC for moisture test.`); }} />
+      {newOpen && <NewEntryModal open onClose={() => setNewOpen(false)} onDone={(id) => { setNewOpen(false); setToast(`${id} weighed. Sent to QC for moisture test.`); }} />}
       {qcFor && <QcModal id={qcFor} onClose={() => setQcFor(null)} onDone={() => { setQcFor(null); setToast("Moisture recorded. Deduction applied automatically."); }} />}
       {acceptFor && <AcceptModal id={acceptFor} onClose={() => setAcceptFor(null)} onDone={() => { setSlipFor(acceptFor); setAcceptFor(null); setToast("Paddy accepted into godown. SMS sent to supplier."); }} />}
       {payFor && <PayModal id={payFor} onClose={() => setPayFor(null)} onDone={() => { setPayFor(null); setToast("Supplier paid. Payment voucher posted to accounts."); }} />}
@@ -159,7 +159,8 @@ function useScale() {
 
 function NewEntryModal({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone: (id: string) => void }) {
   const db = useDb();
-  const [supplierId, setSupplier] = useState("S004");
+  // Default to the bepari with the most dadon outstanding, so the advance adjustment shows in the demo
+  const [supplierId, setSupplier] = useState(() => [...db.suppliers].sort((a, b) => b.advance - a.advance)[0]?.id ?? "S001");
   const [varietyId, setVariety] = useState("miniket");
   const [truckNo, setTruck] = useState(db.truckTares[5].truckNo);
   const [driver, setDriver] = useState("Md. Alam");
