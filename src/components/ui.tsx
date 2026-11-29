@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDownRight, ArrowUpRight, ChevronRight, Inbox, X } from "lucide-react";
-import { useEffect, useId, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { cn } from "@/lib/util";
 
 /* ------------------------------------------------------------------ */
@@ -213,7 +213,9 @@ export interface Col<T> {
   className?: string;
 }
 export function Table<T>({ cols, rows, rowKey, onRowClick, empty = "No records", maxRows }: { cols: Col<T>[]; rows: T[]; rowKey: (r: T) => string; onRowClick?: (r: T) => void; empty?: string; maxRows?: number }) {
-  const shown = maxRows ? rows.slice(0, maxRows) : rows;
+  const [all, setAll] = useState(false);
+  const limited = !!maxRows && rows.length > maxRows && !all;
+  const shown = limited ? rows.slice(0, maxRows) : rows;
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-max border-separate border-spacing-0 text-[13px]">
@@ -223,7 +225,7 @@ export function Table<T>({ cols, rows, rowKey, onRowClick, empty = "No records",
               <th
                 key={c.key}
                 className={cn(
-                  "sticky top-0 z-[1] border-b border-line bg-card-2 px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-muted",
+                  "sticky top-0 z-[1] whitespace-nowrap border-b border-line bg-card/95 px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-muted backdrop-blur",
                   c.align === "right" && "text-right",
                   c.align === "center" && "text-center",
                   i === 0 && "pl-5",
@@ -238,9 +240,11 @@ export function Table<T>({ cols, rows, rowKey, onRowClick, empty = "No records",
         <tbody>
           {shown.length === 0 && (
             <tr>
-              <td colSpan={cols.length} className="px-4 py-12 text-center text-muted">
-                <Inbox className="mx-auto mb-2 opacity-50" size={22} />
-                {empty}
+              <td colSpan={cols.length} className="px-4 py-14 text-center text-muted">
+                <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-2xl bg-card-3">
+                  <Inbox className="opacity-60" size={20} />
+                </div>
+                <div className="text-[13px] font-medium text-ink-2">{empty}</div>
               </td>
             </tr>
           )}
@@ -250,7 +254,7 @@ export function Table<T>({ cols, rows, rowKey, onRowClick, empty = "No records",
                 <td
                   key={c.key}
                   className={cn(
-                    "num border-b border-line/70 px-3 py-3 text-ink-2 transition-colors group-last:border-0 group-hover:bg-card-2",
+                    "num relative border-b border-line/60 px-3 py-3.5 text-ink-2 transition-colors duration-150 group-last:border-0 group-hover:bg-brand-soft/40",
                     c.align === "right" && "text-right",
                     c.align === "center" && "text-center",
                     i === 0 && "pl-5 font-medium text-ink",
@@ -258,6 +262,7 @@ export function Table<T>({ cols, rows, rowKey, onRowClick, empty = "No records",
                     c.className,
                   )}
                 >
+                  {i === 0 && <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-gradient-to-b from-indigo to-brand opacity-0 transition-opacity duration-150 group-hover:opacity-100" />}
                   {c.cell(r)}
                 </td>
               ))}
@@ -266,8 +271,13 @@ export function Table<T>({ cols, rows, rowKey, onRowClick, empty = "No records",
         </tbody>
       </table>
       {maxRows && rows.length > maxRows && (
-        <div className="border-t border-line bg-card-2 px-5 py-2.5 text-xs text-muted">
-          Showing {maxRows} of {rows.length} records
+        <div className="flex items-center justify-between gap-3 border-t border-line bg-card-2/60 px-5 py-2.5 text-[12px] text-muted">
+          <span className="num">
+            Showing <span className="font-semibold text-ink-2">{shown.length}</span> of <span className="font-semibold text-ink-2">{rows.length}</span> records
+          </span>
+          <button onClick={() => setAll((v) => !v)} className="rounded-lg border border-line bg-card px-2.5 py-1 font-medium text-ink-2 shadow-xs transition hover:border-brand/40 hover:text-brand">
+            {all ? `Show first ${maxRows}` : "Show all"}
+          </button>
         </div>
       )}
     </div>
